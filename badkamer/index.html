@@ -318,7 +318,7 @@ function marbleUV(me,tw,th){
   uv.needsUpdate=true; return me;
 }
 var floor=new THREE.Mesh(new THREE.PlaneGeometry(W,L),new THREE.MeshStandardMaterial({}));
-floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+floor.rotation.x=-Math.PI/2; floor.position.y=0.002; floor.receiveShadow=true; scene.add(floor);
 var ground=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:0.16}));
 ground.rotation.x=-Math.PI/2; ground.position.y=-0.01; ground.receiveShadow=true; scene.add(ground);
 
@@ -450,7 +450,7 @@ function showerB(s){
   var f=new THREE.Mesh(new THREE.PlaneGeometry(fw,fd),new THREE.MeshStandardMaterial({}));
   f.userData.sz=[fw,fd]; showerFloors.push(f);
   if(building!=='all')LAY[building].tiles=s.tiles||[];
-  f.rotation.x=-Math.PI/2; f.position.set(wx((s.floor[0]+s.floor[1])/2),0.004,wz((s.floor[2]+s.floor[3])/2)); f.receiveShadow=true; g.add(f);
+  f.rotation.x=-Math.PI/2; f.position.set(wx((s.floor[0]+s.floor[1])/2),0.006,wz((s.floor[2]+s.floor[3])/2)); f.receiveShadow=true; g.add(f);
   var r=s.drain; B(r[1]-r[0],0.012,r[3]-r[2],(r[0]+r[1])/2,0.005,(r[2]+r[3])/2,M.chrome,g);
   var q=new THREE.Group(); q.position.set(wx(s.fix[0]),0,wz(s.fix[1])); q.rotation.y=ROT[s.fix[2]]; g.add(q);
   var t=s.tap||s.fix, k=new THREE.Group(); k.position.set(wx(t[0]),0,wz(t[1])); k.rotation.y=ROT[t[2]]; g.add(k);
