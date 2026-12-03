@@ -636,7 +636,7 @@ var dims=new THREE.Group(); scene.add(dims);
 })();
 
 // ---------- Toestand en knoppen
-var st={h:1.3,dims:false,ceil:false,wc:true,door:false,aGlass:false};
+var st={h:1.3,dims:false,ceil:false,wc:true,door:false,aGlass:true};
 function setPressed(group,fn){Array.prototype.forEach.call(group.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',fn(b)?'true':'false');});}
 function inLay(k){return k==='all'||k===curLay;}
 function apply(){
