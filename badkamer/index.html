@@ -455,8 +455,11 @@ p=put('Spiegel','1,60 m breed, verlichting erboven.',[0,0.50,1.20,2.80],'E',2.0)
 lay('n','A · Gestapeld, douche met deur','Bad onder het raam. Wasmachine met droger erop in de hoek. Douche met deur en twee dichte zijwanden naast het toilet, wastafel ertegenover. Geen kast.',
   [['x',2.0,1.58,W,0.08],['x',3.6,1.58,W,0.08]]);
 p=put('Ligbad','1,90 × 0,80 m, dwars onder het raam.',[0,1.90,0,0.80],'S',0,0.8,'1,90 × 0,80 m'); bathB(p,-1);
-p=put('Wasmachine + droger','0,60 × 0,60 m, hoogte ca. 1,75 m. Wasmachine onder, droger erop met een tussenframe.',[1.98,2.58,0,0.60],'S',0,1.9,'0,60 × 0,60 m');
-washerB(sub(p,0,0,0),0.6,0.58,0.85); lb(0.6,0.03,0.58,0,0.85,0,M.dark,p); dryerB(sub(p,0,0.88,0),0.6,0.58,0.85);
+p=put('Wasmachine + droger','0,60 × 0,60 m, hoogte ca. 1,77 m. Wasmachine onder, droger erop, met een uittrekblad ertussen (hier half uitgetrokken) om de was op te vouwen.',[1.98,2.58,0,0.60],'S',0,1.9,'0,60 × 0,60 m');
+washerB(sub(p,0,0,0),0.6,0.58,0.85); lb(0.6,0.07,0.58,0,0.85,0,M.dark,p); dryerB(sub(p,0,0.92,0),0.6,0.58,0.85);
+// Uittrekblad tussen wasmachine en droger (half uitgetrokken, met een opgevouwen handdoek)
+lb(0.56,0.02,0.35,0,0.87,0.465,M.wood2,p); lb(0.56,0.05,0.02,0,0.86,0.63,M.wood2,p); lb(0.2,0.015,0.015,0,0.878,0.65,M.chrome,p);
+lb(0.3,0.04,0.22,0,0.89,0.46,M.towelA,p);
 var aluWall;
 (function(){var g=item('Aluminium wand','0,80 m breed, 2,60 m hoog (tot het plafond), 3 cm dik. Gesloten aluminium wand tussen het bad en de wasmachine.',0);
   aluWall=B(0.03,2.6,0.80,1.94,0,0.40,M.alu,g);
