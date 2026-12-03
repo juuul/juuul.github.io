@@ -290,7 +290,7 @@ function texFor(d,role){
   var key=d.id+role; if(texCache[key])return texCache[key];
   return texCache[key]=d.marble?(role==='floor'?marbleTex(0.60,0.60,2,2):marbleTex(0.60,1.20,2,1)):gridTex(d);
 }
-var tileSel={floor:'marmer',wall:'effen',shower:'zee'};
+var tileSel={floor:'marmer',wall:'marmer',shower:'zee'};
 function tileDef(id){return TILES.filter(function(d){return d.id===id;})[0];}
 function setMap(mat,tex,rx,ry,d){
   var t=tex.clone(); t.needsUpdate=true; t.repeat.set(rx,ry); mat.map=t; mat.roughness=d.rough; mat.metalness=0.05; mat.needsUpdate=true;
@@ -582,19 +582,20 @@ function fitGlass(h){ if(aluWall){var ah=Math.min(2.6,h); aluWall.scale.y=ah/2.6
 
 // ---------- Muren (opnieuw opbouwen bij andere hoogte of indeling)
 var walls=new THREE.Group(); scene.add(walls);
-function wall(ax,fixed,a0,a1,t,h,ops){
+function wall(ax,fixed,a0,a1,t,h,ops,inner){   // inner: '+' of '-' = kant met tegels, anders beide kanten
   ops=(ops||[]).slice().sort(function(p,q){return p.a-q.a;}); var cur=a0;
   function seg(s,e,y0,y1){ if(e-s<1e-6||y1-y0<1e-6)return; var len=e-s,mid=(s+e)/2,hh=y1-y0;
-    var me=(ax==='x')?B(len,hh,t,mid,y0,fixed,M.wall,walls):B(t,hh,len,fixed,y0,mid,M.wall,walls); me.material=marbleWallMat; marbleUV(me,0.60,0.60); }
+    var me=(ax==='x')?B(len,hh,t,mid,y0,fixed,M.wall,walls):B(t,hh,len,fixed,y0,mid,M.wall,walls); var ms=[M.wall,M.wall,M.wall,M.wall,M.wall,M.wall],ti=(ax==='x')?{'+':[4],'-':[5]}:{'+':[0],'-':[1]};
+    (ti[inner]||(ax==='x'?[4,5]:[0,1])).forEach(function(i){ms[i]=marbleWallMat;}); me.material=ms; marbleUV(me,0.60,0.60); }
   ops.forEach(function(o){ seg(cur,o.a,0,h); seg(o.a,o.b,0,Math.min(o.y0,h)); if(h>o.y1)seg(o.a,o.b,o.y1,h); cur=o.b; });
   seg(cur,a1,0,h);
 }
 function buildWalls(h){
   while(walls.children.length)walls.remove(walls.children[0]);
-  wall('x',-T/2,-T,W+T,T,h,h>1.05?[{a:0.14,b:1.68,y0:1.0,y1:2.1}]:[]);   // noord, met raam
-  wall('x',L+T/2,-T,W+T,T,h);                                           // zuid
-  wall('z',-T/2,-T,L+T,T,h,[{a:3.85,b:4.75,y0:0,y1:2.1}]);              // west, met deur
-  wall('z',W+T/2,-T,L+T,T,h);                                           // oost
+  wall('x',-T/2,-T,W+T,T,h,h>1.05?[{a:0.14,b:1.68,y0:1.0,y1:2.1}]:[],'+');   // noord, met raam
+  wall('x',L+T/2,-T,W+T,T,h,[],'-');                                           // zuid
+  wall('z',-T/2,-T,L+T,T,h,[{a:3.85,b:4.75,y0:0,y1:2.1}],'+');              // west, met deur
+  wall('z',W+T/2,-T,L+T,T,h,[],'-');                                           // oost
   LAY[curLay].walls.forEach(function(w){wall(w[0],w[1],w[2],w[3],w[4],h);});
   (LAY[curLay].tiles||[]).forEach(function(a){   // tegels aan de binnenkant van de douche: [midden x, midden z, breed, diep, max. hoogte]
     var hh=Math.min(a[4],h); marbleUV(B(a[2],hh,a[3],a[0],0,a[1],showerWallMat,walls),0.60,0.60); });
