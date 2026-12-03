@@ -544,9 +544,11 @@ var ray=new THREE.Raycaster(), ptr=new THREE.Vector2(), down=null, sel=null;
 var hl=new THREE.BoxHelper(new THREE.Object3D(),0xf5a300); hl.visible=false; scene.add(hl);
 var doorTarget=0, doorAngle=0;
 function showCard(g){
-  var l=LAY[curLay];
-  document.getElementById('cname').textContent=g?g.userData.name:l.title;
-  document.getElementById('cinfo').textContent=g?g.userData.info:(l.desc+' Tik op een meubel voor de maten.');
+  var c=document.getElementById('card');
+  if(!g){c.style.display='none';return;}
+  c.style.display='';
+  document.getElementById('cname').textContent=g.userData.name;
+  document.getElementById('cinfo').textContent=g.userData.info;
 }
 function clearSel(){sel=null;hl.visible=false;showCard(null);}
 renderer.domElement.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY};});
