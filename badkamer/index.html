@@ -256,6 +256,7 @@ function marbleTex(tw,th,nx,ny){
 }
 // Tegelcollectie: elke structuur is 1,2 × 1,2 m en herhaalt zich, zodat de tegelmaat altijd klopt
 var TILES=[
+  {id:'effen',name:'Effen wit (gestuct)',plain:1,c:[236,233,226],rough:0.9},
   {id:'marmer',name:'Marmer wit, glad (vloer 60×60, wand 60×120)',marble:true,rough:0.08},
   {id:'zee',name:'Zeegroen glanzend 10×10',tw:0.10,th:0.10,c:[62,156,146],v:16,grout:'#cfd9d7',rough:0.12},
   {id:'petrol',name:'Petrolblauw metro 15×7,5',tw:0.15,th:0.075,brick:1,c:[26,96,116],v:12,grout:'#c9d3d6',rough:0.12},
@@ -267,6 +268,7 @@ var TILES=[
 ];
 function gridTex(d){
   var ppm=500,c=document.createElement('canvas'); c.width=c.height=Math.round(1.2*ppm);
+  if(d.plain){var q=c.getContext('2d'); q.fillStyle='rgb('+d.c.join(',')+')'; q.fillRect(0,0,c.width,c.height); var tp=new THREE.CanvasTexture(c); tp.wrapS=tp.wrapT=THREE.RepeatWrapping; return tp;}
   var g=c.getContext('2d'),seed=11,gw=2;
   function rnd(){seed=(seed*16807)%2147483647; return (seed-1)/2147483646;}
   g.fillStyle=d.grout; g.fillRect(0,0,c.width,c.height);
@@ -288,7 +290,7 @@ function texFor(d,role){
   var key=d.id+role; if(texCache[key])return texCache[key];
   return texCache[key]=d.marble?(role==='floor'?marbleTex(0.60,0.60,2,2):marbleTex(0.60,1.20,2,1)):gridTex(d);
 }
-var tileSel={floor:'marmer',wall:'marmer',shower:'zee'};
+var tileSel={floor:'marmer',wall:'effen',shower:'zee'};
 function tileDef(id){return TILES.filter(function(d){return d.id===id;})[0];}
 function setMap(mat,tex,rx,ry,d){
   var t=tex.clone(); t.needsUpdate=true; t.repeat.set(rx,ry); mat.map=t; mat.roughness=d.rough; mat.metalness=0.05; mat.needsUpdate=true;
