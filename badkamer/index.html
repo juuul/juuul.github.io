@@ -216,7 +216,46 @@ function tileTex(rgb,grout,tile,w,h){
   }}
   var t=new THREE.CanvasTexture(c); t.anisotropy=8; return t;
 }
-var floor=new THREE.Mesh(new THREE.PlaneGeometry(W,L),new THREE.MeshStandardMaterial({map:tileTex([176,200,234],'#8fa6c2',0.2,W,L),roughness:0.35}));
+// Marmerlook: glad gepolijst, wit met zachte aders (grijsblauw en warm zand). Elke tegel is anders getekend.
+function marbleTex(tw,th,nx,ny){
+  var ppm=300,c=document.createElement('canvas'); c.width=Math.round(tw*nx*ppm); c.height=Math.round(th*ny*ppm);
+  var g=c.getContext('2d'),pw=tw*ppm,ph=th*ppm,seed=7;
+  function rnd(){seed=(seed*16807)%2147483647; return (seed-1)/2147483646;}
+  g.fillStyle='#c9cdd2'; g.fillRect(0,0,c.width,c.height);
+  for(var ty=0;ty<ny;ty++)for(var tx=0;tx<nx;tx++){
+    var x0=tx*pw,y0=ty*ph; g.save(); g.beginPath(); g.rect(x0+1.5,y0+1.5,pw-3,ph-3); g.clip();
+    var warm=rnd()*8; g.fillStyle='rgb('+(244+warm*0.4|0)+','+(244+warm*0.2|0)+','+(246-warm*0.3|0)+')'; g.fillRect(x0,y0,pw,ph);
+    for(var b=0;b<5;b++){ var gr=g.createRadialGradient(x0+rnd()*pw,y0+rnd()*ph,0,x0+rnd()*pw,y0+rnd()*ph,pw*0.9);
+      gr.addColorStop(0,'rgba('+(rnd()<0.5?'175,185,198':'214,196,168')+','+(0.10+rnd()*0.12)+')'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(x0,y0,pw,ph); }
+    var dirx=rnd()<0.5, nv=3+((rnd()*3)|0);
+    for(var v=0;v<nv;v++){
+      var warmV=rnd()<0.35, w0=0.6+rnd()*2.4, px=dirx?x0-10:x0+rnd()*pw, py=dirx?y0+rnd()*ph:y0-10, ang=dirx?(0.15+rnd()*0.5):(1.2+rnd()*0.5);
+      for(var layer=0;layer<2;layer++){
+        g.beginPath(); var x=px,y=py,a=ang; g.moveTo(x,y);
+        for(var k=0;k<60;k++){ a+= (rnd()-0.5)*0.55; x+=Math.cos(a)*pw/18; y+=Math.sin(a)*ph/18; g.lineTo(x,y); if(x>x0+pw+20||y>y0+ph+20||x<x0-30||y<y0-30)break; }
+        g.lineWidth=layer?w0*3.2:w0; g.lineCap='round'; g.lineJoin='round';
+        g.strokeStyle=layer?(warmV?'rgba(210,190,160,0.10)':'rgba(150,162,178,0.10)'):(warmV?'rgba(176,150,112,0.55)':'rgba(98,110,128,0.55)'); g.stroke();
+      }
+    }
+    g.restore();
+    g.strokeStyle='rgba(120,128,138,0.55)'; g.lineWidth=2; g.strokeRect(x0+1,y0+1,pw-2,ph-2);
+  }
+  var t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; return t;
+}
+var TILE_W=0.60;
+var floorTex=marbleTex(0.60,0.60,2,2);   // vloer: tegels van 60 × 60 cm
+var wallTex=marbleTex(0.60,1.20,2,2);    // wand: tegels van 60 × 120 cm
+var marbleFloorMat=new THREE.MeshStandardMaterial({map:floorTex,roughness:0.08,metalness:0.05});
+var marbleWallMat=new THREE.MeshStandardMaterial({map:wallTex,roughness:0.1,metalness:0.05});
+// UV's op werkelijke maat (meters), zodat de tegels overal even groot zijn
+function marbleUV(me,tw,th){
+  var P=me.geometry.parameters,w=P.width,h=P.height,d=P.depth,uv=me.geometry.attributes.uv;
+  var sz=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+  for(var f=0;f<6;f++)for(var k=0;k<4;k++){var i=f*4+k; uv.setXY(i,uv.getX(i)*sz[f][0]/(tw*2),uv.getY(i)*sz[f][1]/(th*2));}
+  uv.needsUpdate=true; return me;
+}
+var floor=new THREE.Mesh(new THREE.PlaneGeometry(W,L),marbleFloorMat.clone());
+floor.material.map=floorTex.clone(); floor.material.map.needsUpdate=true; floor.material.map.repeat.set(W/1.2,L/1.2);
 floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
 var ground=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:0.16}));
 ground.rotation.x=-Math.PI/2; ground.position.y=-0.01; ground.receiveShadow=true; scene.add(ground);
@@ -346,7 +385,7 @@ function washRowB(p,swap){
 function showerB(s){
   var g=item('Inloopdouche',s.info,0);
   var fw=s.floor[1]-s.floor[0], fd=s.floor[3]-s.floor[2];
-  var f=new THREE.Mesh(new THREE.PlaneGeometry(fw,fd),new THREE.MeshStandardMaterial({map:tileTex([150,178,216],'#7d93ae',0.1,fw,fd),roughness:0.3}));
+  var f=new THREE.Mesh(new THREE.PlaneGeometry(fw,fd),(function(){var m=marbleFloorMat.clone(); m.map=floorTex.clone(); m.map.needsUpdate=true; m.map.repeat.set(fw/1.2,fd/1.2); return m;})());
   f.rotation.x=-Math.PI/2; f.position.set(wx((s.floor[0]+s.floor[1])/2),0.004,wz((s.floor[2]+s.floor[3])/2)); f.receiveShadow=true; g.add(f);
   var r=s.drain; B(r[1]-r[0],0.012,r[3]-r[2],(r[0]+r[1])/2,0.005,(r[2]+r[3])/2,M.chrome,g);
   var q=new THREE.Group(); q.position.set(wx(s.fix[0]),0,wz(s.fix[1])); q.rotation.y=ROT[s.fix[2]]; g.add(q);
@@ -380,7 +419,7 @@ B(0.01,0.12,0.2,2.375,0.82,4.20,M.chrome,wc);
 addLabel(wc,'Toilet','0,45 × 0,39 m',2.15,0.95,4.2);
 
 var wcw=item('Wc-muurtje','0,77 m lang, 0,10 m dik, hoogte 1,20 m. Voor je voeten als je zit, zodat je de wc niet ziet als je binnenkomt. 0,88 m beenruimte, ingang aan de noordkant.',0);
-B(0.10,1.20,0.77,1.00,0,4.385,M.wall,wcw); B(0.14,0.03,0.79,1.00,1.20,4.385,M.stone,wcw);
+marbleUV(B(0.10,1.20,0.77,1.00,0,4.385,marbleWallMat,wcw),0.60,1.20); B(0.14,0.03,0.79,1.00,1.20,4.385,M.stone,wcw);
 addLabel(wcw,'Wc-muurtje','1,20 m hoog',1.0,1.45,4.385); var wcLbl=labels[labels.length-1].el;
 
 var raam=item('Raam','ca. 1,54 × 1,10 m, onderkant op 1,00 m.',1.05);
@@ -494,7 +533,7 @@ var walls=new THREE.Group(); scene.add(walls);
 function wall(ax,fixed,a0,a1,t,h,ops){
   ops=(ops||[]).slice().sort(function(p,q){return p.a-q.a;}); var cur=a0;
   function seg(s,e,y0,y1){ if(e-s<1e-6||y1-y0<1e-6)return; var len=e-s,mid=(s+e)/2,hh=y1-y0;
-    if(ax==='x')B(len,hh,t,mid,y0,fixed,M.wall,walls); else B(t,hh,len,fixed,y0,mid,M.wall,walls); }
+    var me=(ax==='x')?B(len,hh,t,mid,y0,fixed,M.wall,walls):B(t,hh,len,fixed,y0,mid,M.wall,walls); me.material=marbleWallMat; marbleUV(me,0.60,1.20); }
   ops.forEach(function(o){ seg(cur,o.a,0,h); seg(o.a,o.b,0,Math.min(o.y0,h)); if(h>o.y1)seg(o.a,o.b,o.y1,h); cur=o.b; });
   seg(cur,a1,0,h);
 }
