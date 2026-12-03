@@ -240,9 +240,9 @@ function marbleTex(tw,th,nx,ny){
   g.fillStyle='#c9cdd2'; g.fillRect(0,0,c.width,c.height);
   for(var ty=0;ty<ny;ty++)for(var tx=0;tx<nx;tx++){
     var x0=tx*pw,y0=ty*ph; g.save(); g.beginPath(); g.rect(x0+1.5,y0+1.5,pw-3,ph-3); g.clip();
-    var warm=rnd()*8; g.fillStyle='rgb('+(226+warm*0.4|0)+','+(226+warm*0.2|0)+','+(229-warm*0.3|0)+')'; g.fillRect(x0,y0,pw,ph);
+    var warm=rnd()*8; g.fillStyle='rgb('+(196+warm*0.4|0)+','+(196+warm*0.2|0)+','+(200-warm*0.3|0)+')'; g.fillRect(x0,y0,pw,ph);
     for(var b=0;b<5;b++){ var gr=g.createRadialGradient(x0+rnd()*pw,y0+rnd()*ph,0,x0+rnd()*pw,y0+rnd()*ph,pw*0.9);
-      gr.addColorStop(0,'rgba('+(rnd()<0.5?'175,185,198':'214,196,168')+','+(0.10+rnd()*0.12)+')'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(x0,y0,pw,ph); }
+      gr.addColorStop(0,'rgba('+(rnd()<0.5?'150,160,175':'190,172,144')+','+(0.16+rnd()*0.16)+')'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(x0,y0,pw,ph); }
     var dirx=rnd()<0.5, nv=6+((rnd()*4)|0);
     for(var v=0;v<nv;v++){
       var warmV=rnd()<0.35, w0=0.6+rnd()*2.4, px=dirx?x0-10:x0+rnd()*pw, py=dirx?y0+rnd()*ph:y0-10, ang=dirx?(0.15+rnd()*0.5):(1.2+rnd()*0.5);
@@ -295,9 +295,11 @@ function texFor(d,role){
   return texCache[key]=d.marble?(role==='floor'?marbleTex(0.60,0.60,2,2):marbleTex(0.60,1.20,2,1)):gridTex(d);
 }
 // Status onthouden in de browser: indeling, muurhoogte, weergave, opties en tegels
-var SAVE_KEY='badkamer-status', saved={};
+var SAVE_KEY='badkamer-status', saved={}, camReady=false;
 try{saved=JSON.parse(localStorage.getItem(SAVE_KEY))||{};}catch(e){saved={};}
-function saveState(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({lay:curLay,st:st,tiles:tileSel,names:document.body.classList.contains('hide-names')}));}catch(e){}}
+function saveState(){try{var o={lay:curLay,st:st,tiles:tileSel,names:document.body.classList.contains('hide-names')};
+  if(camReady)o.cam={p:camera.position.toArray(),t:controls.target.toArray(),f:camera.fov};
+  localStorage.setItem(SAVE_KEY,JSON.stringify(o));}catch(e){}}
 var tileSel=Object.assign({floor:'marmer',wall:'marmer',shower:'zee'},saved.tiles||{});
 function tileDef(id){return TILES.filter(function(d){return d.id===id;})[0]||TILES[0];}
 function setMap(mat,tex,rx,ry,d){
@@ -705,6 +707,7 @@ function applyTiles(){
 var tw=null;
 function go(pos,tar,fov){tw={t:0,p0:camera.position.clone(),t0:controls.target.clone(),f0:camera.fov,p1:new THREE.Vector3(pos[0],pos[1],pos[2]),t1:new THREE.Vector3(tar[0],tar[1],tar[2]),f1:fov||40};}
 controls.addEventListener('start',function(){tw=null;});
+controls.addEventListener('end',saveState);
 function view(v){
   var asp=stage.clientWidth/Math.max(1,stage.clientHeight), k=asp<0.8?1.45:1;
   if(v==='3d'){ st.h=1.3; st.ceil=false; apply(); go([-5.0*k,5.4*k,3.9*k],[0.2,0.3,0],40); }
@@ -759,7 +762,7 @@ function loop(now){
   var dt=Math.min(0.05,(now-last)/1000); last=now;
   if(tw){tw.t=Math.min(1,tw.t+dt/0.8);var e=1-Math.pow(1-tw.t,3);
     camera.position.lerpVectors(tw.p0,tw.p1,e);controls.target.lerpVectors(tw.t0,tw.t1,e);
-    camera.fov=tw.f0+(tw.f1-tw.f0)*e;camera.updateProjectionMatrix();if(tw.t>=1)tw=null;}
+    camera.fov=tw.f0+(tw.f1-tw.f0)*e;camera.updateProjectionMatrix();if(tw.t>=1){tw=null;saveState();}}
   doorAngle+=(doorTarget-doorAngle)*Math.min(1,dt*6); pivot.rotation.y=doorAngle;
   if(sel&&sel.visible){hl.setFromObject(sel);}else if(sel){hl.visible=false;}
   controls.update(); renderer.render(scene,camera); labelsUpdate();
@@ -768,9 +771,11 @@ function loop(now){
 
 curLay=LAY[saved.lay]?saved.lay:'d';
 var keepH=st.h, keepCeil=st.ceil;
-resize(); apply(); view('3d'); showCard(null);
-st.h=keepH; st.ceil=keepCeil; apply();
-camera.position.set(-5.0,5.4,3.9); controls.target.set(0.2,0.3,0); tw=null; controls.update();
+resize(); apply(); showCard(null);
+if(saved.cam&&saved.cam.p){
+  camera.position.fromArray(saved.cam.p); controls.target.fromArray(saved.cam.t); camera.fov=saved.cam.f||40; camera.updateProjectionMatrix(); controls.update();
+}else{ view('3d'); camera.position.set(-5.0,5.4,3.9); controls.target.set(0.2,0.3,0); tw=null; controls.update(); }
+st.h=keepH; st.ceil=keepCeil; apply(); camReady=true;
 requestAnimationFrame(loop);
 })();
 
