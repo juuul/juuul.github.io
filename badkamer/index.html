@@ -305,6 +305,8 @@ function setMap(mat,tex,rx,ry,d){
 }
 var marbleWallMat=new THREE.MeshStandardMaterial({});
 var showerWallMat=new THREE.MeshStandardMaterial({});
+var bathSideMat=new THREE.MeshStandardMaterial({});   // zijkanten bad, volgen de vloerkeuze
+var wcSideMat=new THREE.MeshStandardMaterial({});    // zijkanten wc
 var showerFloors=[];
 // UV's op werkelijke maat (meters), zodat de tegels overal even groot zijn
 function marbleUV(me,tw,th){
@@ -353,7 +355,7 @@ function bathB(p,tapEnd){
   var w=p.userData.w,d=p.userData.d,iw=w-0.16,id=d-0.16,ir=Math.min(0.25,id/2-0.02),t=tapEnd||1;
   var s=new THREE.Shape(); rr(s,-w/2,-d/2,w,d,0.08);
   var h=new THREE.Path(); rr(h,-iw/2,-id/2,iw,id,ir); s.holes.push(h);
-  var g=new THREE.ExtrudeGeometry(s,{depth:0.58,bevelEnabled:false}); g.rotateX(-Math.PI/2); mesh(g,M.white,p,0,0,0);
+  var g=new THREE.ExtrudeGeometry(s,{depth:0.58,bevelEnabled:false}); g.rotateX(-Math.PI/2); mesh(g,[M.white,bathSideMat],p,0,0,0);
   var eg=new THREE.LineSegments(new THREE.EdgesGeometry(g,25),new THREE.LineBasicMaterial({color:0x6d7a88})); p.add(eg);
   var s2=new THREE.Shape(); rr(s2,-iw/2,-id/2,iw,id,ir); var g2=new THREE.ShapeGeometry(s2); g2.rotateX(-Math.PI/2); mesh(g2,M.water,p,0,0.2,0);
   lc(0.022,0.022,0.1,16,t*(w/2-0.04),0.63,0,M.chrome,p);
@@ -465,7 +467,7 @@ function showerB(s){
 // ---------- Vaste onderdelen (in elke indeling gelijk)
 building='all';
 var wc=item('Toilet','ca. 0,45 × 0,39 m, zithoogte 0,46 m. Blijft op de huidige plek, hangend met inbouwreservoir.');
-B(0.20,1.10,1.14,2.48,0,4.20,M.tile,wc);
+marbleUV(B(0.20,1.10,1.14,2.48,0,4.20,[wcSideMat,wcSideMat,M.white,wcSideMat,wcSideMat,wcSideMat],wc),0.60,0.60);
 B(0.23,0.03,1.14,2.465,1.10,4.20,M.white,wc);
 B(0.01,0.12,0.2,2.375,0.82,4.20,M.chrome,wc);
 (function(){
@@ -678,6 +680,8 @@ function applyTiles(){
   setMap(marbleWallMat,texFor(w,'wall'),1,1,w);
   showerFloors.forEach(function(m){setMap(m.material,texFor(d,'floor'),m.userData.sz[0]/1.2,m.userData.sz[1]/1.2,d);});
   setMap(showerWallMat,texFor(d,'wall'),1,1,d);
+  setMap(bathSideMat,texFor(f,'floor'),1/1.2,1/1.2,f);
+  setMap(wcSideMat,texFor(f,'floor'),1,1,f);
 }
 (function(){
   var panel=document.getElementById('tiles'),rows=[['shower','Douche (binnenkant)'],['floor','Vloer'],['wall','Wanden']];
