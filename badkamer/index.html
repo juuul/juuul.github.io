@@ -261,7 +261,7 @@ function marbleTex(tw,th,nx,ny){
 // Tegelcollectie: elke structuur is 1,2 × 1,2 m en herhaalt zich, zodat de tegelmaat altijd klopt
 var TILES=[
   {id:'effen',name:'Effen wit (gestuct)',plain:1,c:[236,233,226],rough:0.9},
-  {id:'marmer',name:'Marmer wit, glad (vloer 60×60, wand 60×120)',marble:true,rough:0.08},
+  {id:'marmer',name:'Marmer wit, glad (vloer 60×60, wand 60×120)',marble:true,rough:0.3},
   {id:'zee',name:'Zeegroen glanzend 10×10',tw:0.10,th:0.10,c:[62,156,146],v:16,grout:'#cfd9d7',rough:0.12},
   {id:'petrol',name:'Petrolblauw metro 15×7,5',tw:0.15,th:0.075,brick:1,c:[26,96,116],v:12,grout:'#c9d3d6',rough:0.12},
   {id:'turq',name:'Turquoise mozaïek 5×5',tw:0.05,th:0.05,c:[56,178,186],v:22,grout:'#d4dcdc',rough:0.15},
@@ -662,7 +662,7 @@ function apply(){
   saveState();
 }
 document.getElementById('gWall').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st.h=parseFloat(b.dataset.h);if(st.h<2.33)st.ceil=false;apply();});
-document.getElementById('gLay').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;curLay=b.dataset.l;clearSel();apply();});
+document.getElementById('gLay').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;curLay=b.dataset.l;st.wc=curLay!=='n';clearSel();apply();});
 document.getElementById('tNames').addEventListener('click',function(e){var on=document.body.classList.toggle('hide-names');e.currentTarget.setAttribute('aria-pressed',!on);saveState();});
 if(saved.names===false)document.body.classList.remove('hide-names');
 document.getElementById('tDims').addEventListener('click',function(){st.dims=!st.dims;apply();});
@@ -771,7 +771,7 @@ requestAnimationFrame(loop);
 })();
 
 document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){
-  curLay=b.dataset.go;clearSel();apply();document.getElementById('plattegrond').scrollIntoView({behavior:'smooth'});});});
+  curLay=b.dataset.go;st.wc=curLay!=='n';clearSel();apply();document.getElementById('plattegrond').scrollIntoView({behavior:'smooth'});});});
 </script>
 </body>
 </html>
