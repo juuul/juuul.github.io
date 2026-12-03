@@ -246,16 +246,19 @@ function tileTex(rgb,grout,tile,w,h){
   var t=new THREE.CanvasTexture(c); t.anisotropy=8; return t;
 }
 // Marmerlook: glad gepolijst, wit met zachte aders (grijsblauw en warm zand). Elke tegel is anders getekend.
-function marbleTex(tw,th,nx,ny){
+// Marmer met een kleurpalet: basis, twee soorten aders en twee soorten wolken
+var MARBLE_PAL={base:[196,196,200],v1:'98,110,128',v2:'176,150,112',b1:'150,160,175',b2:'190,172,144',va:0.65,grout:'#c9cdd2'};
+function marbleTex(tw,th,nx,ny,pal){
+  pal=pal||MARBLE_PAL; var bs=pal.base;
   var ppm=300,c=document.createElement('canvas'); c.width=Math.round(tw*nx*ppm); c.height=Math.round(th*ny*ppm);
   var g=c.getContext('2d'),pw=tw*ppm,ph=th*ppm,seed=7;
   function rnd(){seed=(seed*16807)%2147483647; return (seed-1)/2147483646;}
-  g.fillStyle='#c9cdd2'; g.fillRect(0,0,c.width,c.height);
+  g.fillStyle=pal.grout; g.fillRect(0,0,c.width,c.height);
   for(var ty=0;ty<ny;ty++)for(var tx=0;tx<nx;tx++){
     var x0=tx*pw,y0=ty*ph; g.save(); g.beginPath(); g.rect(x0+1.5,y0+1.5,pw-3,ph-3); g.clip();
-    var warm=rnd()*8; g.fillStyle='rgb('+(196+warm*0.4|0)+','+(196+warm*0.2|0)+','+(200-warm*0.3|0)+')'; g.fillRect(x0,y0,pw,ph);
+    var warm=rnd()*8; g.fillStyle='rgb('+(bs[0]+warm*0.4|0)+','+(bs[1]+warm*0.2|0)+','+(bs[2]-warm*0.3|0)+')'; g.fillRect(x0,y0,pw,ph);
     for(var b=0;b<5;b++){ var gr=g.createRadialGradient(x0+rnd()*pw,y0+rnd()*ph,0,x0+rnd()*pw,y0+rnd()*ph,pw*0.9);
-      gr.addColorStop(0,'rgba('+(rnd()<0.5?'150,160,175':'190,172,144')+','+(0.16+rnd()*0.16)+')'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(x0,y0,pw,ph); }
+      gr.addColorStop(0,'rgba('+(rnd()<0.5?pal.b1:pal.b2)+','+(0.16+rnd()*0.16)+')'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(x0,y0,pw,ph); }
     var dirx=rnd()<0.5, nv=6+((rnd()*4)|0);
     for(var v=0;v<nv;v++){
       var warmV=rnd()<0.35, w0=0.6+rnd()*2.4, px=dirx?x0-10:x0+rnd()*pw, py=dirx?y0+rnd()*ph:y0-10, ang=dirx?(0.15+rnd()*0.5):(1.2+rnd()*0.5);
@@ -263,7 +266,7 @@ function marbleTex(tw,th,nx,ny){
         g.beginPath(); var x=px,y=py,a=ang; g.moveTo(x,y);
         for(var k=0;k<60;k++){ a+= (rnd()-0.5)*0.55; x+=Math.cos(a)*pw/18; y+=Math.sin(a)*ph/18; g.lineTo(x,y); if(x>x0+pw+20||y>y0+ph+20||x<x0-30||y<y0-30)break; }
         g.lineWidth=layer?w0*3.2:w0; g.lineCap='round'; g.lineJoin='round';
-        g.strokeStyle=layer?(warmV?'rgba(210,190,160,0.14)':'rgba(150,162,178,0.14)'):(warmV?'rgba(176,150,112,0.65)':'rgba(98,110,128,0.65)'); g.stroke();
+        g.strokeStyle=layer?(warmV?'rgba('+pal.b2+',0.14)':'rgba('+pal.b1+',0.14)'):(warmV?'rgba('+pal.v2+','+pal.va+')':'rgba('+pal.v1+','+pal.va+')'); g.stroke();
       }
     }
     g.restore();
@@ -275,6 +278,12 @@ function marbleTex(tw,th,nx,ny){
 var TILES=[
   {id:'effen',name:'Effen wit (gestuct)',plain:1,c:[236,233,226],rough:0.9},
   {id:'marmer',name:'Marmer wit, glad (vloer 60×60, wand 60×120)',marble:true,rough:0.3},
+  {id:'calacatta',name:'Calacatta, wit met goudbruine aders',marble:true,rough:0.25,pal:{base:[240,238,232],v1:'150,120,80',v2:'120,120,118',b1:'210,200,185',b2:'220,205,180',va:0.75,grout:'#d8d4cc'}},
+  {id:'carrara',name:'Carrara, zachtgrijs met grijze aders',marble:true,rough:0.25,pal:{base:[214,216,218],v1:'120,126,136',v2:'150,154,160',b1:'180,186,194',b2:'196,198,200',va:0.6,grout:'#b8bcc0'}},
+  {id:'nero',name:'Nero Marquina, zwart met witte aders',marble:true,rough:0.25,pal:{base:[46,46,50],v1:'235,235,235',v2:'170,170,176',b1:'70,72,80',b2:'88,80,72',va:0.7,grout:'#5a5c60'}},
+  {id:'emperador',name:'Emperador, bruin met lichte aders',marble:true,rough:0.25,pal:{base:[120,86,62],v1:'205,165,120',v2:'70,48,36',b1:'92,64,46',b2:'150,110,80',va:0.7,grout:'#6a5040'}},
+  {id:'verde',name:'Verde Alpi, groen met witte aders',marble:true,rough:0.25,pal:{base:[84,120,104],v1:'218,228,218',v2:'40,70,60',b1:'60,95,80',b2:'110,150,120',va:0.65,grout:'#4a6a5c'}},
+  {id:'rosa',name:'Rosa, zacht roze met witte aders',marble:true,rough:0.25,pal:{base:[226,190,184],v1:'170,100,110',v2:'240,235,230',b1:'210,160,150',b2:'235,215,205',va:0.6,grout:'#c8aaa4'}},
   {id:'zee',name:'Zeegroen glanzend 10×10',tw:0.10,th:0.10,c:[62,156,146],v:16,grout:'#cfd9d7',rough:0.12},
   {id:'petrol',name:'Petrolblauw metro 15×7,5',tw:0.15,th:0.075,brick:1,c:[26,96,116],v:12,grout:'#c9d3d6',rough:0.12},
   {id:'turq',name:'Turquoise mozaïek 5×5',tw:0.05,th:0.05,c:[56,178,186],v:22,grout:'#d4dcdc',rough:0.15},
@@ -305,7 +314,7 @@ function gridTex(d){
 var texCache={};
 function texFor(d,role){
   var key=d.id+role; if(texCache[key])return texCache[key];
-  return texCache[key]=d.marble?(role==='floor'?marbleTex(0.60,0.60,2,2):marbleTex(0.60,1.20,2,1)):gridTex(d);
+  return texCache[key]=d.marble?(role==='floor'?marbleTex(0.60,0.60,2,2,d.pal):marbleTex(0.60,1.20,2,1,d.pal)):gridTex(d);
 }
 // Status onthouden in de browser: indeling, muurhoogte, weergave, opties en tegels
 var SAVE_KEY='badkamer-status', saved={}, camReady=false;
@@ -726,7 +735,7 @@ function applyTiles(){
   panel.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;tileSel[b.dataset.k]=b.dataset.id;applyTiles();mark();saveState();});
   document.getElementById('tTiles').addEventListener('click',function(e){var on=panel.hidden;panel.hidden=!on;e.currentTarget.setAttribute('aria-pressed',on);});
   var sr=document.createElement('div'); sr.className='trow';
-  sr.innerHTML='<b>Splitsing: <span id="splitLbl"></span></b><input type="range" id="split" min="120" max="160" step="5" aria-label="Hoogte van de splitsing tussen de twee wandbanden">';
+  sr.innerHTML='<b>Splitsing: <span id="splitLbl"></span></b><input type="range" id="split" min="80" max="210" step="5" aria-label="Hoogte van de splitsing tussen de twee wandbanden">';
   panel.appendChild(sr);
   document.getElementById('split').addEventListener('input',function(e){st.split=e.target.value/100; apply();});
   mark(); applyTiles();
