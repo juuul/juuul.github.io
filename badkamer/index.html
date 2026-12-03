@@ -133,9 +133,9 @@ body.hide-names .tag.item{display:none!important}
 
 </div></div>
 <section class="blk" id="indelingen"><h2>De drie indelingen</h2><div class="cards">
-<div class="cardx"><h3>A · Gestapeld, douche met deur</h3><p>Bad dwars onder het raam, wasmachine met droger erop in de hoek, douche met deur naast het toilet.</p><button data-go="n">Toon A</button></div>
+<div class="cardx"><h3>A · Gestapeld, douche met deur</h3><p>Bad dwars onder het raam, wasmachine met droger erop in de hoek, douche met deur naast het toilet, aluminium wand en handdoekradiator.</p><button data-go="n">Toon A</button></div>
 <div class="cardx"><h3>B · Bad midden onder het raam</h3><p>Gemetselde plankjes naast het bad, inloopdouche, wasmachine en droger naast elkaar.</p><button data-go="b">Toon B</button></div>
-<div class="cardx"><h3>C · Bad langs de oostwand</h3><p>Inloopdouche in de westhoek, wastafel direct tegen de douche, glazen wand tussen bad en wasmachine.</p><button data-go="d">Toon C</button></div>
+<div class="cardx"><h3>C · Bad langs de oostwand</h3><p>Inloopdouche in de westhoek, douche van 1,00 m breed, handdoekradiator tussen douche en wastafel, glazen wand tussen bad en wasmachine.</p><button data-go="d">Toon C</button></div>
 </div></section>
 <section class="blk" id="sketchup"><h2>SketchUp-bestand</h2>
 <p>Alle drie de indelingen staan naast elkaar in één bestand (C, B en A van links naar rechts), met maten in millimeters.</p>
@@ -412,21 +412,29 @@ function radB(p,h){
   for(var i=0;i<n;i++)lb(w-0.08,pitch*0.6,d*0.7,0,0.05+i*pitch+pitch*0.2,0,M.white,p);
   lb(0.03,0.03,0.03,w/2-0.04,0.08,-d/2+0.015,M.chrome,p);
 }
+// Handdoekradiator: smaller en hoger opgehangen dan de radiatoren bij de deur
+function handB(p,h,y0){var q=sub(p,0,y0,0); q.userData={w:p.userData.w,d:p.userData.d}; radB(q,h);}
 var p;
+// ---------- Afzuiging: bestaand gat in de oostwand, links boven het toilet
+(function(){var g=item('Afzuiging','Bestaand gat voor de afzuiging, links boven het toilet. Rond rooster van ca. 12,5 cm. Hier komt de mechanische afzuiging op.',2.3);
+  lc(0.07,0.07,0.015,28,0,0,0,M.white,sub(g,wx(W-0.008),2.25,wz(3.80)),'x');
+  lc(0.055,0.055,0.018,28,0,0,0,M.dark,sub(g,wx(W-0.01),2.25,wz(3.80)),'x');
+  addLabel(g,'Afzuiging','Ø 12,5 cm',W-0.05,2.4,3.80);})();
 // ---------- Design radiatoren naast de deur (alle indelingen)
 p=put('Design radiator','0,50 × 1,80 m, hoog design model, 0,08 m diep. Aan de westwand, net voor de deur.',[0,0.08,3.28,3.78],'E',0,2.0,'0,50 × 1,80 m'); radB(p,1.8);
 p=put('Design radiator','0,50 × 1,80 m, hoog design model, 0,08 m diep. Aan de zuidwand, naast de deur.',[0.15,0.65,4.69,4.77],'N',0,2.0,'0,50 × 1,80 m'); radB(p,1.8);
 // ---------- Indeling D: C met bad en douche gewisseld
 lay('d','C · Bad langs de oostwand','Bad langs de oostwand, inloopdouche in de westhoek, ingang aan de raamkant. Wasmachine en droger iets opgeschoven naar het toilet.',
-  [['x',1.44,0,0.90,0.08]]);
+  [['x',1.44,0,1.00,0.08]]);
 p=put('Ligbad','1,90 × 0,80 m, langs de oostwand.',[1.78,2.58,0,1.90],'W',0,0.8,'1,90 × 0,80 m'); bathB(p,-1);
-showerB({floor:[0,0.90,0,1.40],drain:[0.04,0.09,0.1,1.3],fix:[0.45,1.40,'N'],glass:[[0.90,0.60,0.90,1.40]],info:'0,90 × 1,40 m, inloopdouche. Glaswand van 0,80 m, ingang van 0,60 m aan de kant van het raam. Kranen op de dichte zijwand naar de wastafel. Kunststof raam.',dim:'0,90 × 1,40 m'});
+showerB({floor:[0,1.00,0,1.40],drain:[0.04,0.09,0.1,1.3],fix:[0.50,1.40,'N'],glass:[[1.00,0.70,1.00,1.40]],info:'1,00 × 1,40 m, inloopdouche. Glaswand van 0,70 m, ingang van 0,70 m aan de kant van het raam. Kranen op de dichte zijwand naar de wastafel.',dim:'1,00 × 1,40 m'});
 p=put('Wasmachine en droger','1,20 × 0,60 m. Naast elkaar onder een werkblad op 0,88 m, plank met manden erboven.',[1.98,2.58,2.00,3.20],'W',0,1.85,'1,20 × 0,60 m'); washRowB(p);
 (function(){var g=item('Glazen wand','0,80 m breed, 2,00 m hoog. Tussen het bad en de wasmachine.',0);
   var m=B(0.80,2.0,0.01,2.18,0,1.95,M.glass,g); m.castShadow=false; B(0.80,0.02,0.03,2.18,1.98,1.95,M.chrome,g);
   addLabel(g,'Glazen wand','0,80 m',2.18,1.5,1.95);})();
-p=put('Wastafelmeubel','1,60 × 0,50 m, twee kommen, blad op 0,85 m, direct tegen de douche.',[0,0.50,1.40,3.00],'E',0,1.1,'1,60 × 0,50 m'); vanityB(p,2);
-p=put('Spiegel','1,60 m breed, verlichting erboven.',[0,0.50,1.40,3.00],'E',2.0); mirrorB(p,1.6,1.05,1.85);
+p=put('Handdoekradiator','0,40 × 1,20 m, onderkant op 0,30 m. Tussen de douche en de wastafel, handdoek direct bij de hand.',[0,0.08,1.50,1.90],'E',0,1.7,'0,40 × 1,20 m'); handB(p,1.2,0.3);
+p=put('Wastafelmeubel','1,30 × 0,50 m, twee kommen, blad op 0,85 m. Opgeschoven voor de handdoekradiator.',[0,0.50,1.92,3.22],'E',0,1.1,'1,30 × 0,50 m'); vanityB(p,2);
+p=put('Spiegel','1,30 m breed, verlichting erboven.',[0,0.50,1.92,3.22],'E',2.0); mirrorB(p,1.3,1.05,1.85);
 
 // ---------- Indeling B
 lay('b','B · Bad midden onder het raam','Bad midden onder het raam. Langs de oostwand: toilet, wasmachine, droger, dichte wand en inloopdouche met de opening naar het raam. Wastafel aan de westwand. Geen kast.',
@@ -457,8 +465,9 @@ showerB({floor:[1.58,2.58,2.04,3.56],drain:[2.49,2.54,2.14,3.46],fix:[2.58,2.8,'
   B(0.03,0.02,0.75,1.58,1.98,3.18,M.chrome,g);
   B(0.02,0.35,0.02,1.56,0.9,2.88,M.chrome,g); B(0.02,0.35,0.02,1.60,0.9,2.88,M.chrome,g);
 })();
-p=put('Wastafelmeubel','1,60 × 0,50 m, twee kommen, blad op 0,85 m. Tegenover de douche.',[0,0.50,1.60,3.20],'E',0,1.1,'1,60 × 0,50 m'); vanityB(p,2);
-p=put('Spiegel','1,60 m breed, verlichting erboven.',[0,0.50,1.60,3.20],'E',2.0); mirrorB(p,1.6,1.05,1.85);
+p=put('Handdoekradiator','0,50 × 1,20 m, onderkant op 0,30 m. Op de dichte douchewand, tegenover de wasmachine.',[1.98,2.48,1.88,1.96],'N',0,1.7,'0,50 × 1,20 m'); handB(p,1.2,0.3);
+p=put('Wastafelmeubel','1,60 × 0,50 m, twee kommen, blad op 0,85 m. Tegenover de douche, iets opgeschoven naar het raam.',[0,0.50,1.45,3.05],'E',0,1.1,'1,60 × 0,50 m'); vanityB(p,2);
+p=put('Spiegel','1,60 m breed, verlichting erboven.',[0,0.50,1.45,3.05],'E',2.0); mirrorB(p,1.6,1.05,1.85);
 
 // ---------- Douchglas volgt de muurhoogte
 var showerGlass=[], showerRails=[];
