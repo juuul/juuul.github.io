@@ -135,6 +135,7 @@ body.hide-names .tag.item{display:none!important}
     <button id="tCeil" aria-pressed="false">Plafond</button>
     <button id="tLight" aria-pressed="false">Licht</button>
     <button id="tBright" aria-pressed="false">Helderheid</button>
+    <button id="tSpots" aria-pressed="false">Spotjes</button>
     <button id="tTiles" aria-pressed="false">Tegels</button>
     <button id="tGlassA" aria-pressed="false">A: glaswand</button>
   </div>
@@ -204,16 +205,16 @@ var LIGHTS={warm:{c:0xffd9a8,k:0.55},neutraal:{c:0xffffff,k:0.75},koel:{c:0xd6e6
 var LIGHT_NAMES={warm:'warm',neutraal:'neutraal',koel:'koel'};
 var BRIGHT={zacht:0.6,normaal:1,fel:1.6};   // felheid: factor op de lichtstand
 var sun=new THREE.DirectionalLight(0xffffff,0.75);
-sun.position.set(wx(0.9),7,wz(-3.5)); sun.target.position.set(wx(1.2),0,wz(1.5)); scene.add(sun.target); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+sun.position.set(wx(0.91),2.0,wz(-3.2)); sun.target.position.set(wx(0.91),0,wz(2.2)); scene.add(sun.target); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-3; sun.shadow.camera.right=3; sun.shadow.camera.top=4; sun.shadow.camera.bottom=-4; sun.shadow.camera.near=0.5; sun.shadow.camera.far=12; sun.shadow.camera.updateProjectionMatrix();
 var sc=sun.shadow.camera; sc.left=-4;sc.right=4;sc.top=5;sc.bottom=-5;sc.near=1;sc.far=18; sun.shadow.bias=-0.0004;
 scene.add(sun);
 var lamp=new THREE.PointLight(0xfff1dc,0.35,9); lamp.position.set(0,2.3,0); scene.add(lamp);
-var daglicht=new THREE.PointLight(0xf4f8ff,0.7,4.5); daglicht.position.set(wx(0.9),1.7,wz(0.35)); scene.add(daglicht);
+function setSpots(on){ lamp.visible=on; spotDiscs.forEach(function(d){d.visible=on;}); }
 function setLight(n,b){
   var L=LIGHTS[n]||LIGHTS.warm, m=BRIGHT[b]||1;
   hemi.color.set(L.c); hemi.intensity=0.85*L.k*m;
   sun.color.set(L.c); sun.intensity=0.75*L.k*m;
-  daglicht.color.set(L.c); daglicht.intensity=0.7*L.k*m;
   lamp.intensity=0.35*L.k*m;
 }
 
@@ -657,7 +658,7 @@ function buildWalls(h){
 
 // Plafond
 var ceiling=new THREE.Mesh(new THREE.BoxGeometry(W+2*T,0.04,L+2*T),M.wall); ceiling.position.set(0,2.35,0); ceiling.castShadow=true; ceiling.receiveShadow=true; scene.add(ceiling);
-[1.2,3.4].forEach(function(z){var d=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.01,24),M.light); d.position.set(0,-0.025,wz(z)); ceiling.add(d);});
+var spotDiscs=[1.2,3.4].map(function(z){var d=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.01,24),M.light); d.position.set(0,-0.025,wz(z)); ceiling.add(d); return d;});
 
 // ---------- Maatlijnen
 var dims=new THREE.Group(); scene.add(dims);
@@ -672,14 +673,15 @@ var dims=new THREE.Group(); scene.add(dims);
 })();
 
 // ---------- Toestand en knoppen
-var st=Object.assign({h:1.3,dims:false,ceil:false,wc:true,door:false,aGlass:true,light:'warm',bright:'normaal',split:1.20},saved.st||{});
+var st=Object.assign({h:1.3,dims:false,ceil:false,wc:true,door:false,aGlass:true,light:'warm',bright:'normaal',split:1.20,spots:true},saved.st||{});
 function setPressed(group,fn){Array.prototype.forEach.call(group.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',fn(b)?'true':'false');});}
 function inLay(k){return k==='all'||k===curLay;}
 function apply(){
-  WALL_SPLIT=st.split; buildWalls(st.h); buildWindow(st.h); fitGlass(st.h); setLight(st.light,st.bright);
+  WALL_SPLIT=st.split; buildWalls(st.h); buildWindow(st.h); fitGlass(st.h); setLight(st.light,st.bright); setSpots(st.spots);
   var sp=document.getElementById('split'); if(sp){sp.value=Math.round(st.split*100); document.getElementById('splitLbl').textContent=st.split.toFixed(2).replace('.',',')+' m';}
   document.getElementById('tLight').textContent='Licht: '+LIGHT_NAMES[st.light];
   document.getElementById('tBright').textContent='Helderheid: '+st.bright;
+  document.getElementById('tSpots').textContent='Spotjes: '+(st.spots?'aan':'uit');
   aluWall.material=st.aGlass?M.glass:M.alu; aluItem.userData.name=st.aGlass?'Glaswand':'Aluminium wand';
   aluItem.userData.info=st.aGlass?'0,80 m breed, 2,33 m hoog (tot het plafond). Alternatief voor de aluminium wand: een glaswand tussen het bad en de wasmachine. Nu mat getekend.':'0,80 m breed, 2,33 m hoog (tot het plafond), 3 cm dik. Gesloten aluminium wand tussen het bad en de wasmachine.';
   labels.forEach(function(l){if(l.g===aluItem)l.el.firstChild.textContent=aluItem.userData.name;});
@@ -705,6 +707,7 @@ document.getElementById('tDoor').addEventListener('click',function(){st.door=!st
 document.getElementById('tWc').addEventListener('click',function(){st.wc=!st.wc;clearSel();apply();});
 document.getElementById('tLight').addEventListener('click',function(){var ks=Object.keys(LIGHTS);st.light=ks[(ks.indexOf(st.light)+1)%ks.length];apply();});
 document.getElementById('tBright').addEventListener('click',function(){var ks=Object.keys(BRIGHT);st.bright=ks[(ks.indexOf(st.bright)+1)%ks.length];apply();});
+document.getElementById('tSpots').addEventListener('click',function(){st.spots=!st.spots;apply();});
 document.getElementById('tGlassA').addEventListener('click',function(){st.aGlass=!st.aGlass;clearSel();apply();});
 document.getElementById('tCeil').addEventListener('click',function(){st.ceil=!st.ceil;if(st.ceil)st.h=2.33;apply();});
 
