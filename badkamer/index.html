@@ -4,7 +4,8 @@
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Badkamer 3D</title>
+<title>Badkamer 3D plattegrond · drie indelingen</title>
+<meta name="description" content="Interactieve 3D-plattegrond van de badkamer met drie indelingen en een SketchUp-bestand om te downloaden.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -26,8 +27,33 @@
   --line:#35414d; --accent:#5aa0e6; --accent-ink:#0b1117; color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.55}
+.site-head{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;backdrop-filter:blur(6px)}
+.site-head .in{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.site-head .brand{font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
+.site-head nav{display:flex;flex-wrap:wrap;gap:4px 16px}
+.site-head nav a{color:var(--muted);text-decoration:none;font-size:15px;padding:6px 0}
+.site-head nav a:hover{color:var(--accent)}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.hero{max-width:1100px;margin:0 auto;padding:36px 16px 20px}
+.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:0 0 10px}
+.hero p{font-size:18px;color:var(--muted);max-width:60ch;margin:0 0 18px}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px;margin:0 8px 8px 0}
+.btn.alt{background:transparent;color:var(--accent);border:2px solid var(--accent);padding:10px 18px}
+.viewer{position:relative;height:min(78vh,760px);min-height:460px;max-width:1100px;margin:0 auto 8px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.viewer-wrap{padding:0 16px}
+section.blk{max-width:1100px;margin:0 auto;padding:36px 16px}
+section.blk h2{font-size:28px;margin:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.cardx{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.cardx h3{margin:0 0 6px;font-size:18px}
+.cardx p{margin:0;color:var(--muted)}
+.cardx button{font:inherit;margin-top:10px;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:8px 14px;cursor:pointer}
+ol.steps{padding-left:22px;max-width:70ch}
+ol.steps li{margin:0 0 10px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;padding:12px 14px;max-width:70ch}
+footer{max-width:1100px;margin:0 auto;padding:24px 16px 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
 #stage{position:absolute;inset:0;touch-action:none}
 #stage canvas{display:block;width:100%;height:100%}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -61,6 +87,13 @@ body.hide-names .tag.item{display:none!important}
 </style>
 </head>
 <body class="hide-names">
+<header class="site-head"><div class="in"><a class="brand" href="#top">Badkamer</a>
+<nav aria-label="Hoofdmenu"><a href="#plattegrond">Plattegrond</a><a href="#indelingen">Indelingen</a><a href="#sketchup">SketchUp</a><a href="#bediening">Bediening</a></nav></div></header>
+<main id="top">
+<div class="hero"><h1>Badkamer in 3D</h1>
+<p>Bekijk drie indelingen van de badkamer (2,58 × 4,77 m), draai ze rond en meet na. Ook als SketchUp-bestand te downloaden.</p>
+<a class="btn" href="#plattegrond">Bekijk in 3D</a><a class="btn alt" href="badkamer.skp" download>Download SketchUp</a></div>
+<div class="viewer-wrap" id="plattegrond"><div class="viewer">
 <div id="stage" aria-label="Interactieve 3D plattegrond van de badkamer"></div>
 <div id="labels"></div>
 <div id="err">De 3D-weergave kon niet laden. Controleer of WebGL aan staat.</div>
@@ -98,6 +131,30 @@ body.hide-names .tag.item{display:none!important}
   <button id="cclose" aria-label="Sluiten">×</button>
 </div>
 
+</div></div>
+<section class="blk" id="indelingen"><h2>De drie indelingen</h2><div class="cards">
+<div class="cardx"><h3>A · Gestapeld, douche met deur</h3><p>Bad dwars onder het raam, wasmachine met droger erop in de hoek, douche met deur naast het toilet.</p><button data-go="n">Toon A</button></div>
+<div class="cardx"><h3>B · Bad midden onder het raam</h3><p>Gemetselde plankjes naast het bad, inloopdouche, wasmachine en droger naast elkaar.</p><button data-go="b">Toon B</button></div>
+<div class="cardx"><h3>C · Bad langs de oostwand</h3><p>Inloopdouche in de westhoek, wastafel direct tegen de douche, glazen wand tussen bad en wasmachine.</p><button data-go="d">Toon C</button></div>
+</div></section>
+<section class="blk" id="sketchup"><h2>SketchUp-bestand</h2>
+<p>Alle drie de indelingen staan naast elkaar in één bestand (C, B en A van links naar rechts), met maten in millimeters.</p>
+<p><a class="btn" href="badkamer.skp" download>Download badkamer.skp</a></p>
+<h3>Zo gebruik je het</h3>
+<ol class="steps">
+<li><b>Download</b> het bestand met de knop hierboven.</li>
+<li><b>Open</b> het in SketchUp (gratis te gebruiken via <i>app.sketchup.com</i>, of in SketchUp Desktop via Bestand → Openen).</li>
+<li><b>Draaien</b>: houd het muiswiel ingedrukt en beweeg. <b>Zoomen</b>: scrollwiel. <b>Schuiven</b>: Shift + muiswiel ingedrukt.</li>
+<li><b>Meten</b>: kies het meetlint (toets T) en klik op twee punten. De maat staat rechtsonder.</li>
+<li><b>Verplaatsen</b>: klik een meubel aan (elk onderdeel is een aparte groep) en kies Verplaatsen (toets M). Zo probeer je een eigen indeling.</li>
+<li><b>Uitzoomen</b>: toets Shift + Z toont alles weer.</li>
+</ol>
+<p class="note">De maten komen van de plattegrond en zijn bij benadering. Meubels zijn eenvoudige blokken, bedoeld voor ruimte en verhoudingen. Dit is geen uitvoeringstekening. Meet de ruimte altijd zelf na.</p></section>
+<section class="blk" id="bediening"><h2>Bediening van de 3D-plattegrond</h2>
+<ol class="steps"><li><b>Slepen</b> draait de kamer. <b>Knijpen of scrollen</b> zoomt.</li><li><b>Tik op een meubel</b> voor de maten.</li>
+<li>Met de knoppen kies je de indeling (A, B, C), de weergave (3D, Boven, Ingang) en de muurhoogte. Je zet ook wc-muurtje, deur, namen, maten en plafond aan of uit.</li></ol></section>
+</main>
+<footer>Privé ontwerp. Alle maten bij benadering.</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -524,6 +581,9 @@ resize(); apply(); view('3d'); showCard(null);
 camera.position.set(-5.0,5.4,3.9); controls.target.set(0.2,0.3,0); tw=null; controls.update();
 requestAnimationFrame(loop);
 })();
+
+document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){
+  curLay=b.dataset.go;clearSel();apply();document.getElementById('plattegrond').scrollIntoView({behavior:'smooth'});});});
 </script>
 </body>
 </html>
