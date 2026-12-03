@@ -41,10 +41,10 @@ a:focus-visible,.btn:focus-visible{outline:3px solid var(--warn);outline-offset:
 .hero p{font-size:18px;color:var(--muted);max-width:60ch;margin:0 0 18px}
 .btn{display:inline-block;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px;margin:0 8px 8px 0}
 .btn.alt{background:transparent;color:var(--accent);border:2px solid var(--accent);padding:10px 18px}
-.vlayout{max-width:1400px;margin:0 auto 8px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start}
-.side{display:flex;flex-direction:column;gap:10px;max-height:min(78vh,760px);overflow:auto}
-@media (max-width:900px){.vlayout{grid-template-columns:1fr}.side{max-height:none;overflow:visible}}
-.viewer{position:relative;height:min(78vh,760px);min-height:460px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.vlayout{max-width:1100px;margin:0 auto 8px;display:flex;flex-direction:column;gap:10px}
+.topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.side{display:flex;flex-direction:column;gap:10px}
+.viewer{position:relative;height:min(68vh,700px);min-height:420px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
 .viewer-wrap{padding:0 16px}
 section.blk{max-width:1100px;margin:0 auto;padding:36px 16px}
 section.blk h2{font-size:28px;margin:0 0 12px}
@@ -68,7 +68,7 @@ footer{max-width:1100px;margin:0 auto;padding:24px 16px 40px;color:var(--muted);
 body.show-dims .tag i{display:block}
 body.hide-names .tag.item{display:none!important}
 .tag.dim{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:700;font-variant-numeric:tabular-nums}
-#bar{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .title{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;font-size:15px}
 .title span{font-weight:400;color:var(--muted);margin-left:6px;font-variant-numeric:tabular-nums}
 .grp{display:flex;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -107,13 +107,7 @@ body.hide-names .tag.item{display:none!important}
 <p>Bekijk vier indelingen van de badkamer (2,58 × 4,77 m), draai ze rond en meet na. Ook als SketchUp-bestand te downloaden.</p>
 <a class="btn" href="#plattegrond">Bekijk in 3D</a><a class="btn alt" href="badkamer.skp" download>Download SketchUp</a></div>
 <div class="viewer-wrap" id="plattegrond"><div class="vlayout">
-<div class="viewer">
-<div id="stage" aria-label="Interactieve 3D plattegrond van de badkamer"></div>
-<div id="labels"></div>
-<div id="err">De 3D-weergave kon niet laden. Controleer of WebGL aan staat.</div>
-</div>
-<aside class="side" aria-label="Bediening">
-<div id="bar">
+<div class="topbar">
   <div class="title">Badkamer<span>2,58 × 4,77 m · 12 m²</span></div>
   <div class="grp" role="group" aria-label="Indeling" id="gLay">
     <span class="lbl">Indeling</span>
@@ -122,6 +116,14 @@ body.hide-names .tag.item{display:none!important}
     <button data-l="d" aria-pressed="true">C</button>
     <button data-l="e" aria-pressed="false">D</button>
   </div>
+</div>
+<div class="viewer">
+<div id="stage" aria-label="Interactieve 3D plattegrond van de badkamer"></div>
+<div id="labels"></div>
+<div id="err">De 3D-weergave kon niet laden. Controleer of WebGL aan staat.</div>
+</div>
+<aside class="side" aria-label="Bediening">
+<div id="bar">
   <div class="grp" role="group" aria-label="Weergave" id="gView">
     <button data-v="3d" aria-pressed="true">3D</button>
     <button data-v="top" aria-pressed="false">Boven</button>
