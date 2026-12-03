@@ -311,12 +311,14 @@ try{saved=JSON.parse(localStorage.getItem(SAVE_KEY))||{};}catch(e){saved={};}
 function saveState(){try{var o={lay:curLay,st:st,tiles:tileSel,names:document.body.classList.contains('hide-names')};
   if(camReady)o.cam={p:camera.position.toArray(),t:controls.target.toArray(),f:camera.fov};
   localStorage.setItem(SAVE_KEY,JSON.stringify(o));}catch(e){}}
-var tileSel=Object.assign({floor:'marmer',wall:'marmer',shower:'zee'},saved.tiles||{});
+var tileSel=Object.assign({floor:'marmer',wall:'marmer',wallTop:'marmer',shower:'zee'},saved.tiles||{});
 function tileDef(id){return TILES.filter(function(d){return d.id===id;})[0]||TILES[0];}
 function setMap(mat,tex,rx,ry,d){
   var t=tex.clone(); t.needsUpdate=true; t.repeat.set(rx,ry); mat.map=t; mat.roughness=d.rough; mat.metalness=0.05; mat.needsUpdate=true;
 }
 var marbleWallMat=new THREE.MeshStandardMaterial({});
+var wallTopMat=new THREE.MeshStandardMaterial({});   // bovenste band van de wanden
+var WALL_SPLIT=1.20;                                  // hoogte waarboven de andere steen komt
 var showerWallMat=new THREE.MeshStandardMaterial({});
 var bathSideMat=new THREE.MeshStandardMaterial({});   // zijkanten bad, volgen de vloerkeuze
 var wcSideMat=new THREE.MeshStandardMaterial({});    // zijkanten wc
@@ -621,9 +623,13 @@ function fitGlass(h){ if(aluWall){var ah=Math.min(2.33,h); aluWall.scale.y=ah/2.
 var walls=new THREE.Group(); scene.add(walls);
 function wall(ax,fixed,a0,a1,t,h,ops,inner){   // inner: '+' of '-' = kant met tegels, anders beide kanten
   ops=(ops||[]).slice().sort(function(p,q){return p.a-q.a;}); var cur=a0;
-  function seg(s,e,y0,y1){ if(e-s<1e-6||y1-y0<1e-6)return; var len=e-s,mid=(s+e)/2,hh=y1-y0;
-    var me=(ax==='x')?B(len,hh,t,mid,y0,fixed,M.wall,walls):B(t,hh,len,fixed,y0,mid,M.wall,walls); var ms=[M.wall,M.wall,M.wall,M.wall,M.wall,M.wall],ti=(ax==='x')?{'+':[4],'-':[5]}:{'+':[0],'-':[1]};
-    (ti[inner]||(ax==='x'?[4,5]:[0,1])).forEach(function(i){ms[i]=marbleWallMat;}); me.material=ms; marbleUV(me,0.60,0.60); }
+  function part(s,e,y0,y1,top){ var len=e-s,mid=(s+e)/2,hh=y1-y0, mi=top?wallTopMat:marbleWallMat;
+    var me=(ax==='x')?B(len,hh,t,mid,y0,fixed,M.wall,walls):B(t,hh,len,fixed,y0,mid,M.wall,walls);
+    var ms=[M.wall,M.wall,M.wall,M.wall,M.wall,M.wall],ti=(ax==='x')?{'+':[4],'-':[5]}:{'+':[0],'-':[1]};
+    (ti[inner]||(ax==='x'?[4,5]:[0,1])).forEach(function(i){ms[i]=mi;}); me.material=ms; marbleUV(me,0.60,0.60); }
+  function seg(s,e,y0,y1){ if(e-s<1e-6||y1-y0<1e-6)return;
+    if(y0<WALL_SPLIT&&y1>WALL_SPLIT){ part(s,e,y0,WALL_SPLIT,false); part(s,e,WALL_SPLIT,y1,true); }
+    else part(s,e,y0,y1,y0>=WALL_SPLIT); }
   ops.forEach(function(o){ seg(cur,o.a,0,h); seg(o.a,o.b,0,Math.min(o.y0,h)); if(h>o.y1)seg(o.a,o.b,o.y1,h); cur=o.b; });
   seg(cur,a1,0,h);
 }
@@ -693,13 +699,14 @@ function applyTiles(){
   var f=tileDef(tileSel.floor),w=tileDef(tileSel.wall),d=tileDef(tileSel.shower);
   setMap(floor.material,texFor(f,'floor'),W/1.2,L/1.2,f);
   setMap(marbleWallMat,texFor(w,'wall'),1,1,w);
+  var wt=tileDef(tileSel.wallTop); setMap(wallTopMat,texFor(wt,'wall'),1,1,wt);
   showerFloors.forEach(function(m){setMap(m.material,texFor(d,'floor'),m.userData.sz[0]/1.2,m.userData.sz[1]/1.2,d);});
   setMap(showerWallMat,texFor(d,'wall'),1,1,d);
   setMap(bathSideMat,texFor(f,'floor'),1/1.2,1/1.2,f);
   setMap(wcSideMat,texFor(f,'floor'),1,1,f);
 }
 (function(){
-  var panel=document.getElementById('tiles'),rows=[['shower','Douche (binnenkant)'],['floor','Vloer'],['wall','Wanden']];
+  var panel=document.getElementById('tiles'),rows=[['shower','Douche (binnenkant)'],['floor','Vloer'],['wall','Wanden tot 1,20 m'],['wallTop','Wanden boven 1,20 m']];
   rows.forEach(function(r){
     var h=document.createElement('div'); h.className='trow'; var t=document.createElement('b'); t.textContent=r[1]; t.dataset.k=r[0]; h.appendChild(t);
     var box=document.createElement('div'); box.className='sw'; box.setAttribute('role','group'); box.setAttribute('aria-label',r[1]);
