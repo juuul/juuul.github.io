@@ -134,6 +134,7 @@ body.hide-names .tag.item{display:none!important}
     <button id="tDims" aria-pressed="false">Maten</button>
     <button id="tCeil" aria-pressed="false">Plafond</button>
     <button id="tTiles" aria-pressed="false">Tegels</button>
+    <button id="tGlassA" aria-pressed="false">A: glaswand</button>
   </div>
 </div>
 
@@ -212,7 +213,8 @@ var M={
   kast:mat(0xb59d78,{roughness:0.6}), wicker:mat(0xc9a46a,{roughness:0.9}), towelA:mat(0x78a9d8), towelB:mat(0xf1d8cf),
   mirror:mat(0xbcd6e4,{roughness:0.08,emissive:0x5f8196,emissiveIntensity:0.35}), stone:mat(0x9aa0a6,{roughness:0.8}),
   doorLeaf:mat(0xf4f2ee,{roughness:0.5}), water:mat(0xdfe9f1,{roughness:0.2}),
-  glass:mat(0xa5cbe8,{roughness:0.05,transparent:true,opacity:0.2,depthWrite:false}),
+  glass:mat(0x8fb9cf,{roughness:0.95,transparent:true,opacity:0.8,depthWrite:false}),   // glaswanden voorlopig mat, zodat je ziet waar ze staan
+  windowGlass:mat(0xa5cbe8,{roughness:0.05,transparent:true,opacity:0.2,depthWrite:false}),
   alu:mat(0xb4bac1,{roughness:0.32,metalness:0.85}),
   light:new THREE.MeshBasicMaterial({color:0xfff6e0})
 };
@@ -486,7 +488,7 @@ function buildWindow(h){
   var gb=sill+0.05,gt=Math.min(2.05,h)-gb;
   if(gt>0.02){
     B(0.05,gt,0.07,cx,gb,zf,M.white,raam);   // stijl tussen vast deel en draaideel
-    var gl=new THREE.Mesh(new THREE.BoxGeometry(x1-x0-0.1,gt,0.01),M.glass); gl.position.set(wx(cx),gb+gt/2,wz(zf)); raam.add(gl);
+    var gl=new THREE.Mesh(new THREE.BoxGeometry(x1-x0-0.1,gt,0.01),M.windowGlass); gl.position.set(wx(cx),gb+gt/2,wz(zf)); raam.add(gl);
     // draaideel rechts: extra kozijn en greep
     var sx0=cx+0.025,sx1=x1-0.025;
     B(0.03,gt,0.08,sx0+0.015,gb,zf,M.white,raam); B(0.03,gt,0.08,sx1-0.015,gb,zf,M.white,raam);
@@ -567,9 +569,9 @@ washerB(sub(p,0,0,0),0.6,0.58,0.85); lb(0.6,0.07,0.58,0,0.85,0,M.dark,p); dryerB
 // Uittrekblad tussen wasmachine en droger (half uitgetrokken, met een opgevouwen handdoek)
 lb(0.56,0.02,0.35,0,0.87,0.465,M.wood2,p); lb(0.56,0.05,0.02,0,0.86,0.63,M.wood2,p); lb(0.2,0.015,0.015,0,0.878,0.65,M.chrome,p);
 lb(0.3,0.04,0.22,0,0.89,0.46,M.towelA,p);
-var aluWall;
+var aluWall,aluItem;
 (function(){var g=item('Aluminium wand','0,80 m breed, 2,33 m hoog (tot het plafond), 3 cm dik. Gesloten aluminium wand tussen het bad en de wasmachine.',0);
-  aluWall=B(0.03,2.33,0.80,1.94,0,0.40,M.alu,g);
+  aluWall=B(0.03,2.33,0.80,1.94,0,0.40,M.alu,g); aluItem=g;
   addLabel(g,'Aluminium wand','0,80 m',1.94,1.5,0.40);})();
 showerB({floor:[1.58,2.58,2.04,3.56],drain:[2.49,2.54,2.14,3.46],fix:[2.58,2.8,'W'],tap:[2.00,3.56,'N'],glass:[[1.58,2.04,1.58,2.80]],tiles:[[2.574,2.80,0.012,1.52,2.6],[2.08,2.046,1.0,0.012,2.6],[2.08,3.554,1.0,0.012,2.6]],info:'1,00 × 1,52 m. Twee dichte zijwanden, glazen voorkant met een draaideur van 0,76 m. Regendouche op de achterwand, thermostaatkraan op de zijwand naast de deur.',dim:'1,00 × 1,52 m'});
 (function(){var g=items[items.length-1];
@@ -634,11 +636,15 @@ var dims=new THREE.Group(); scene.add(dims);
 })();
 
 // ---------- Toestand en knoppen
-var st={h:1.3,dims:false,ceil:false,wc:true,door:false};
+var st={h:1.3,dims:false,ceil:false,wc:true,door:false,aGlass:false};
 function setPressed(group,fn){Array.prototype.forEach.call(group.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',fn(b)?'true':'false');});}
 function inLay(k){return k==='all'||k===curLay;}
 function apply(){
   buildWalls(st.h); buildWindow(st.h); fitGlass(st.h);
+  aluWall.material=st.aGlass?M.glass:M.alu; aluItem.userData.name=st.aGlass?'Glaswand':'Aluminium wand';
+  aluItem.userData.info=st.aGlass?'0,80 m breed, 2,33 m hoog (tot het plafond). Alternatief voor de aluminium wand: een glaswand tussen het bad en de wasmachine. Nu mat getekend.':'0,80 m breed, 2,33 m hoog (tot het plafond), 3 cm dik. Gesloten aluminium wand tussen het bad en de wasmachine.';
+  labels.forEach(function(l){if(l.g===aluItem)l.el.firstChild.textContent=aluItem.userData.name;});
+  document.getElementById('tGlassA').style.display=(curLay==='n')?'':'none'; document.getElementById('tGlassA').setAttribute('aria-pressed',st.aGlass);
   Object.keys(LAY).forEach(function(k){LAY[k].g.visible=(k===curLay);});
   items.forEach(function(g){g.visible=st.h>=g.userData.minH&&g.userData.hideIn!==curLay;});
   wcw.visible=st.wc; pivot.visible=st.door; document.getElementById('tDoor').setAttribute('aria-pressed',st.door); document.getElementById('tWc').setAttribute('aria-pressed',st.wc);
@@ -656,6 +662,7 @@ document.getElementById('tNames').addEventListener('click',function(e){var on=do
 document.getElementById('tDims').addEventListener('click',function(){st.dims=!st.dims;apply();});
 document.getElementById('tDoor').addEventListener('click',function(){st.door=!st.door;clearSel();apply();});
 document.getElementById('tWc').addEventListener('click',function(){st.wc=!st.wc;clearSel();apply();});
+document.getElementById('tGlassA').addEventListener('click',function(){st.aGlass=!st.aGlass;clearSel();apply();});
 document.getElementById('tCeil').addEventListener('click',function(){st.ceil=!st.ceil;if(st.ceil)st.h=2.33;apply();});
 
 // ---------- Tegels kiezen
