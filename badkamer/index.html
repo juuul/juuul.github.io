@@ -446,6 +446,9 @@ lay('n','A · Gestapeld, douche met deur','Bad onder het raam. Wasmachine met dr
 p=put('Ligbad','1,90 × 0,80 m, dwars onder het raam.',[0,1.90,0,0.80],'S',0,0.8,'1,90 × 0,80 m'); bathB(p,-1);
 p=put('Wasmachine + droger','0,60 × 0,60 m, hoogte ca. 1,75 m. Wasmachine onder, droger erop met een tussenframe.',[1.98,2.58,0,0.60],'S',0,1.9,'0,60 × 0,60 m');
 washerB(sub(p,0,0,0),0.6,0.58,0.85); lb(0.6,0.03,0.58,0,0.85,0,M.dark,p); dryerB(sub(p,0,0.88,0),0.6,0.58,0.85);
+(function(){var g=item('Glazen wand','0,80 m breed, 2,00 m hoog, dun glas. Tussen het bad en de wasmachine.',0);
+  var m=B(0.01,2.0,0.80,1.94,0,0.40,M.glass,g); m.castShadow=false; B(0.03,0.02,0.80,1.94,1.98,0.40,M.chrome,g);
+  addLabel(g,'Glazen wand','0,80 m',1.94,1.5,0.40);})();
 showerB({floor:[1.58,2.58,2.04,3.56],drain:[2.49,2.54,2.14,3.46],fix:[2.58,2.8,'W'],glass:[[1.58,2.04,1.58,2.80]],info:'1,00 × 1,52 m. Twee dichte zijwanden, glazen voorkant met een draaideur van 0,76 m.',dim:'1,00 × 1,52 m'});
 (function(){var g=items[items.length-1];
   var d=B(0.01,2.0,0.75,1.58,0,3.18,M.glass,g); d.castShadow=false;
