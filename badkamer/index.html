@@ -466,7 +466,7 @@ showerB({floor:[1.58,2.58,2.04,3.56],drain:[2.49,2.54,2.14,3.46],fix:[2.58,2.8,'
   B(0.03,0.02,0.75,1.58,1.98,3.18,M.chrome,g);
   B(0.02,0.35,0.02,1.56,0.9,2.88,M.chrome,g); B(0.02,0.35,0.02,1.60,0.9,2.88,M.chrome,g);
 })();
-p=put('Handdoekradiator','0,50 × 1,20 m, onderkant op 0,30 m. Op de dichte douchewand, tegenover de wasmachine.',[1.98,2.48,1.88,1.96],'N',0,1.7,'0,50 × 1,20 m'); handB(p,1.2,0.3);
+p=put('Handdoekradiator','0,50 × 1,20 m, onderkant op 0,30 m. Midden op de dichte douchewand, tegenover de wasmachine.',[1.83,2.33,1.88,1.96],'N',0,1.7,'0,50 × 1,20 m'); handB(p,1.2,0.3);
 p=put('Wastafelmeubel','1,60 × 0,50 m, twee kommen, blad op 0,85 m. Tegenover de douche, iets opgeschoven naar het raam.',[0,0.50,1.45,3.05],'E',0,1.1,'1,60 × 0,50 m'); vanityB(p,2);
 p=put('Spiegel','1,60 m breed, verlichting erboven.',[0,0.50,1.45,3.05],'E',2.0); mirrorB(p,1.6,1.05,1.85);
 
@@ -475,6 +475,12 @@ var showerGlass=[], showerRails=[];
 scene.traverse(function(o){ if(!o.isMesh)return;
   if(o.material===M.glass&&o.geometry.parameters&&Math.abs(o.geometry.parameters.height-2.0)<1e-6)showerGlass.push(o);
   else if(o.material===M.chrome&&Math.abs(o.position.y-1.99)<0.002&&o.geometry.parameters&&Math.abs(o.geometry.parameters.height-0.02)<1e-6)showerRails.push(o); });
+// ---------- Contourlijnen op alle meubels en apparaten, net als bij het bad
+var edgeMat=new THREE.LineBasicMaterial({color:0x6d7a88});
+items.forEach(function(g){ g.traverse(function(o){
+  if(!o.isMesh||o.userData.edged)return; o.userData.edged=true;
+  var l=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,25),edgeMat); l.raycast=function(){}; o.add(l);
+});});
 function fitGlass(h){ if(aluWall){var ah=Math.min(2.6,h); aluWall.scale.y=ah/2.6; aluWall.position.y=ah/2;} var gh=Math.min(2.0,h);
   showerGlass.forEach(function(m){m.scale.y=gh/2.0; m.position.y=gh/2;});
   showerRails.forEach(function(m){m.visible=h>=2.0;}); }
