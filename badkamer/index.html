@@ -41,7 +41,10 @@ a:focus-visible,.btn:focus-visible{outline:3px solid var(--warn);outline-offset:
 .hero p{font-size:18px;color:var(--muted);max-width:60ch;margin:0 0 18px}
 .btn{display:inline-block;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px;margin:0 8px 8px 0}
 .btn.alt{background:transparent;color:var(--accent);border:2px solid var(--accent);padding:10px 18px}
-.viewer{position:relative;height:min(78vh,760px);min-height:460px;max-width:1100px;margin:0 auto 8px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.vlayout{max-width:1400px;margin:0 auto 8px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start}
+.side{display:flex;flex-direction:column;gap:10px;max-height:min(78vh,760px);overflow:auto}
+@media (max-width:900px){.vlayout{grid-template-columns:1fr}.side{max-height:none;overflow:visible}}
+.viewer{position:relative;height:min(78vh,760px);min-height:460px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
 .viewer-wrap{padding:0 16px}
 section.blk{max-width:1100px;margin:0 auto;padding:36px 16px}
 section.blk h2{font-size:28px;margin:0 0 12px}
@@ -65,25 +68,25 @@ footer{max-width:1100px;margin:0 auto;padding:24px 16px 40px;color:var(--muted);
 body.show-dims .tag i{display:block}
 body.hide-names .tag.item{display:none!important}
 .tag.dim{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:700;font-variant-numeric:tabular-nums}
-#bar{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
-#bar>*{pointer-events:auto}
+#bar{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .title{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;font-size:15px}
 .title span{font-weight:400;color:var(--muted);margin-left:6px;font-variant-numeric:tabular-nums}
-.grp{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.grp{display:flex;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .grp button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:0;
   padding:0 12px;min-height:40px;min-width:40px;cursor:pointer}
+.grp button{flex:1 1 auto}
 .grp button+button{border-left:1px solid var(--line)}
 .grp button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
 .grp button:focus-visible{outline:3px solid var(--warn);outline-offset:-3px}
 .grp .lbl{display:flex;align-items:center;padding:0 10px;font-size:13px;color:var(--muted);border-right:1px solid var(--line)}
-#card{position:absolute;left:10px;bottom:12px;right:10px;max-width:480px;background:var(--panel);
+#card{position:relative;background:var(--panel);
   border:1px solid var(--line);border-radius:12px;padding:10px 40px 10px 14px;font-size:15px;line-height:1.4}
 #card strong{display:block;font-size:16px}
 #card span{color:var(--muted)}
 #cclose{position:absolute;top:4px;right:4px;width:36px;height:36px;border:0;background:transparent;
   color:var(--muted);font-size:22px;cursor:pointer;border-radius:8px}
 #cclose:focus-visible{outline:3px solid var(--warn)}
-#tiles{position:absolute;right:10px;bottom:12px;width:min(440px,calc(100% - 20px));max-height:58%;overflow:auto;background:var(--panel);
+#tiles{background:var(--panel);
   border:1px solid var(--line);border-radius:12px;padding:8px 12px;z-index:5}
 #tiles[hidden]{display:none}
 .trow{margin:4px 0 8px}.trow>b{display:block;font-size:14px;margin-bottom:4px}
@@ -103,11 +106,13 @@ body.hide-names .tag.item{display:none!important}
 <div class="hero"><h1>Badkamer in 3D</h1>
 <p>Bekijk vier indelingen van de badkamer (2,58 × 4,77 m), draai ze rond en meet na. Ook als SketchUp-bestand te downloaden.</p>
 <a class="btn" href="#plattegrond">Bekijk in 3D</a><a class="btn alt" href="badkamer.skp" download>Download SketchUp</a></div>
-<div class="viewer-wrap" id="plattegrond"><div class="viewer">
+<div class="viewer-wrap" id="plattegrond"><div class="vlayout">
+<div class="viewer">
 <div id="stage" aria-label="Interactieve 3D plattegrond van de badkamer"></div>
 <div id="labels"></div>
 <div id="err">De 3D-weergave kon niet laden. Controleer of WebGL aan staat.</div>
-
+</div>
+<aside class="side" aria-label="Bediening">
 <div id="bar">
   <div class="title">Badkamer<span>2,58 × 4,77 m · 12 m²</span></div>
   <div class="grp" role="group" aria-label="Indeling" id="gLay">
@@ -133,21 +138,22 @@ body.hide-names .tag.item{display:none!important}
     <button id="tNames" aria-pressed="false">Namen</button>
     <button id="tDims" aria-pressed="false">Maten</button>
     <button id="tCeil" aria-pressed="false">Plafond</button>
+    <button id="tGlassA" aria-pressed="false">A: glaswand</button>
+  </div>
+  <div class="grp" role="group" aria-label="Licht en tegels">
     <button id="tLight" aria-pressed="false">Licht</button>
     <button id="tBright" aria-pressed="false">Helderheid</button>
     <button id="tSpots" aria-pressed="false">Spotjes</button>
     <button id="tTiles" aria-pressed="false">Tegels</button>
-    <button id="tGlassA" aria-pressed="false">A: glaswand</button>
   </div>
 </div>
-
-<div id="tiles" hidden aria-label="Tegels kiezen"></div>
 <div id="card" aria-live="polite">
   <strong id="cname"></strong>
   <span id="cinfo"></span>
   <button id="cclose" aria-label="Sluiten">×</button>
 </div>
-
+<div id="tiles" hidden aria-label="Tegels kiezen"></div>
+</aside>
 </div></div>
 <section class="blk" id="indelingen"><h2>De vier indelingen</h2><div class="cards">
 <div class="cardx"><h3>A · Gestapeld, douche met deur</h3><p>Bad dwars onder het raam, wasmachine met droger erop in de hoek, douche met deur naast het toilet, aluminium wand en handdoekradiator.</p><button data-go="n">Toon A</button></div>
