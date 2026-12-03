@@ -240,17 +240,17 @@ function marbleTex(tw,th,nx,ny){
   g.fillStyle='#c9cdd2'; g.fillRect(0,0,c.width,c.height);
   for(var ty=0;ty<ny;ty++)for(var tx=0;tx<nx;tx++){
     var x0=tx*pw,y0=ty*ph; g.save(); g.beginPath(); g.rect(x0+1.5,y0+1.5,pw-3,ph-3); g.clip();
-    var warm=rnd()*8; g.fillStyle='rgb('+(244+warm*0.4|0)+','+(244+warm*0.2|0)+','+(246-warm*0.3|0)+')'; g.fillRect(x0,y0,pw,ph);
+    var warm=rnd()*8; g.fillStyle='rgb('+(226+warm*0.4|0)+','+(226+warm*0.2|0)+','+(229-warm*0.3|0)+')'; g.fillRect(x0,y0,pw,ph);
     for(var b=0;b<5;b++){ var gr=g.createRadialGradient(x0+rnd()*pw,y0+rnd()*ph,0,x0+rnd()*pw,y0+rnd()*ph,pw*0.9);
       gr.addColorStop(0,'rgba('+(rnd()<0.5?'175,185,198':'214,196,168')+','+(0.10+rnd()*0.12)+')'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(x0,y0,pw,ph); }
-    var dirx=rnd()<0.5, nv=3+((rnd()*3)|0);
+    var dirx=rnd()<0.5, nv=6+((rnd()*4)|0);
     for(var v=0;v<nv;v++){
       var warmV=rnd()<0.35, w0=0.6+rnd()*2.4, px=dirx?x0-10:x0+rnd()*pw, py=dirx?y0+rnd()*ph:y0-10, ang=dirx?(0.15+rnd()*0.5):(1.2+rnd()*0.5);
       for(var layer=0;layer<2;layer++){
         g.beginPath(); var x=px,y=py,a=ang; g.moveTo(x,y);
         for(var k=0;k<60;k++){ a+= (rnd()-0.5)*0.55; x+=Math.cos(a)*pw/18; y+=Math.sin(a)*ph/18; g.lineTo(x,y); if(x>x0+pw+20||y>y0+ph+20||x<x0-30||y<y0-30)break; }
         g.lineWidth=layer?w0*3.2:w0; g.lineCap='round'; g.lineJoin='round';
-        g.strokeStyle=layer?(warmV?'rgba(210,190,160,0.10)':'rgba(150,162,178,0.10)'):(warmV?'rgba(176,150,112,0.55)':'rgba(98,110,128,0.55)'); g.stroke();
+        g.strokeStyle=layer?(warmV?'rgba(210,190,160,0.14)':'rgba(150,162,178,0.14)'):(warmV?'rgba(176,150,112,0.65)':'rgba(98,110,128,0.65)'); g.stroke();
       }
     }
     g.restore();
