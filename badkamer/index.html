@@ -478,7 +478,7 @@ function showerB(s){
   f.rotation.x=-Math.PI/2; f.position.set(wx((s.floor[0]+s.floor[1])/2),0.006,wz((s.floor[2]+s.floor[3])/2)); f.receiveShadow=true; g.add(f);
   var r=s.drain; B(r[1]-r[0],0.012,r[3]-r[2],(r[0]+r[1])/2,0.005,(r[2]+r[3])/2,M.chrome,g);
   var q=new THREE.Group(); q.position.set(wx(s.fix[0]),0,wz(s.fix[1])); q.rotation.y=ROT[s.fix[2]]; g.add(q);
-  var t=s.tap||s.fix, k=new THREE.Group(); k.position.set(wx(t[0]),0,wz(t[1])); k.rotation.y=ROT[t[2]]; g.add(k);
+  var t=s.tap||s.fix, k=new THREE.Group(); k.position.set(wx(t[0]),s.tapY||0,wz(t[1])); k.rotation.y=ROT[t[2]]; g.add(k);
   lc(0.035,0.035,0.12,20,0,1.05,0.06,M.chrome,k,'z');
   lc(0.028,0.028,0.03,20,-0.07,1.05,0.1,M.dark,k,'z'); lc(0.028,0.028,0.03,20,0.07,1.05,0.1,M.dark,k,'z');
   lb(0.02,0.9,0.02,0.27,0.9,0.012,M.chrome,k); lc(0.02,0.02,0.2,16,0.27,1.55,0.05,M.chrome,k); lc(0.03,0.03,0.04,20,0.27,1.67,0.05,M.chrome,k);
@@ -563,7 +563,7 @@ p=put('Design radiator','0,50 × 1,80 m, hoog design model, 0,08 m diep. Aan de 
 lay('d','C · Bad langs de oostwand','Bad langs de oostwand, inloopdouche in de westhoek, ingang aan de raamkant. Wasmachine en droger iets opgeschoven naar het toilet.',
   [['x',1.44,0,1.00,0.08]]);
 p=put('Ligbad','1,90 × 0,80 m, langs de oostwand.',[1.78,2.58,0,1.90],'W',0,0.8,'1,90 × 0,80 m'); bathB(p,-1);
-showerB({floor:[0,1.00,0,1.40],drain:[0.04,0.09,0.1,1.3],fix:[0.50,1.40,'N'],tap:[0.80,1.40,'N'],glass:[[1.00,0.70,1.00,1.40]],tiles:[[0.006,0.7,0.012,1.4,2.6],[0.5,0.006,1.0,0.012,0.70],[0.5,1.394,1.0,0.012,2.6]],info:'1,00 × 1,40 m, inloopdouche. Glaswand van 0,70 m, ingang van 0,70 m aan de kant van het raam. Regendouche midden op de dichte zijwand, thermostaatkraan aan de kant van de ingang.',dim:'1,00 × 1,40 m'});
+showerB({floor:[0,1.00,0,1.40],drain:[0.04,0.09,0.1,1.3],fix:[0.50,1.40,'N'],tap:[0.80,1.40,'N'],glass:[[1.00,0.70,1.00,1.40]],tiles:[[0.006,0.7,0.012,1.4,2.6],[0.5,0.006,1.0,0.012,0.70],[0.5,1.394,1.0,0.012,2.6],[0.525,0.006,0.95,0.012,0.23,2.10],[0.025,0.006,0.05,0.012,2.6]],info:'1,00 × 1,40 m, inloopdouche. Glaswand van 0,70 m, ingang van 0,70 m aan de kant van het raam. Regendouche midden op de dichte zijwand, thermostaatkraan aan de kant van de ingang.',dim:'1,00 × 1,40 m'});
 p=put('Wasmachine en droger','1,20 × 0,60 m. Naast elkaar onder een werkblad op 0,88 m, plank met manden erboven.',[1.98,2.58,2.00,3.20],'W',0,1.85,'1,20 × 0,60 m'); washRowB(p);
 (function(){var g=item('Glazen wand','0,80 m breed, 2,00 m hoog. Tussen het bad en de wasmachine.',0);
   var m=B(0.80,2.0,0.01,2.18,0,1.95,M.glass,g); m.castShadow=false; B(0.80,0.02,0.03,2.18,1.98,1.95,M.chrome,g);
@@ -575,7 +575,7 @@ p=put('Spiegel','1,60 m breed, verlichting erboven.',[0,0.50,1.48,3.08],'E',2.0)
 lay('e','D · C met bad en douche omgewisseld','Zoals C, maar het bad ligt nu langs de westwand en de inloopdouche staat in de oosthoek onder het raam, ingang aan de raamkant. De wastafel schuift 0,46 m op naar het toilet.',
   [['x',1.44,1.58,W,0.08]]);
 p=put('Ligbad','1,90 × 0,80 m, langs de westwand.',[0,0.80,0,1.90],'E',0,0.8,'1,90 × 0,80 m'); bathB(p,1);
-showerB({floor:[1.58,2.58,0,1.40],drain:[2.49,2.54,0.1,1.3],fix:[2.58,0.70,'W'],arm:0.16,tap:[2.58,0.25,'W'],glass:[[1.58,0.70,1.58,1.40]],tiles:[[2.574,0.7,0.012,1.4,2.6],[2.08,0.006,1.0,0.012,0.70],[2.08,1.394,1.0,0.012,2.6]],info:'1,00 × 1,40 m, inloopdouche in de oosthoek. Glaswand van 0,70 m, ingang van 0,70 m aan de kant van het raam. Regendouche midden op de aangebouwde dichte zijwand, thermostaatkraan aan de kant van de ingang.',dim:'1,00 × 1,40 m'});
+showerB({floor:[1.58,2.58,0,1.40],drain:[2.49,2.54,0.1,1.3],fix:[2.58,0.70,'W'],arm:0.16,tap:[2.58,0.25,'W'],tapY:0.15,glass:[[1.58,0.70,1.58,1.40]],tiles:[[2.574,0.7,0.012,1.4,2.6],[2.08,0.006,1.0,0.012,0.70],[2.08,1.394,1.0,0.012,2.6],[2.115,0.006,0.93,0.012,2.6]],info:'1,00 × 1,40 m, inloopdouche in de oosthoek. Glaswand van 0,70 m, ingang van 0,70 m aan de kant van het raam. Regendouche midden op de aangebouwde dichte zijwand, thermostaatkraan aan de kant van de ingang.',dim:'1,00 × 1,40 m'});
 p=put('Wasmachine en droger','1,20 × 0,60 m. Naast elkaar onder een werkblad op 0,88 m, plank met manden erboven.',[1.98,2.58,2.00,3.20],'W',0,1.85,'1,20 × 0,60 m'); washRowB(p);
 p=put('Wastafelmeubel','1,60 × 0,50 m, twee kommen, 4 trekladers, blad op 0,85 m. Direct tegen het bad.',[0,0.50,1.94,3.54],'E',0,1.1,'1,60 × 0,50 m'); vanityB(p,2);
 p=put('Spiegel','1,60 m breed, verlichting erboven.',[0,0.50,1.94,3.54],'E',2.0); mirrorB(p,1.6,1.05,1.85);
@@ -633,9 +633,9 @@ function fitGlass(h){ if(aluWall){var ah=Math.min(2.33,h); aluWall.scale.y=ah/2.
 
 // ---------- Muren (opnieuw opbouwen bij andere hoogte of indeling)
 var walls=new THREE.Group(); scene.add(walls);
-function wall(ax,fixed,a0,a1,t,h,ops,inner){   // inner: '+' of '-' = kant met tegels, anders beide kanten
+function wall(ax,fixed,a0,a1,t,h,ops,inner,mat){   // inner: '+' of '-' = kant met tegels, anders beide kanten
   ops=(ops||[]).slice().sort(function(p,q){return p.a-q.a;}); var cur=a0;
-  function part(s,e,y0,y1,top){ var len=e-s,mid=(s+e)/2,hh=y1-y0, mi=top?wallTopMat:marbleWallMat;
+  function part(s,e,y0,y1,top){ var len=e-s,mid=(s+e)/2,hh=y1-y0, mi=mat||(top?wallTopMat:marbleWallMat);
     var me=(ax==='x')?B(len,hh,t,mid,y0,fixed,M.wall,walls):B(t,hh,len,fixed,y0,mid,M.wall,walls);
     var ms=[M.wall,M.wall,M.wall,M.wall,M.wall,M.wall],ti=(ax==='x')?{'+':[4],'-':[5]}:{'+':[0],'-':[1]};
     (ti[inner]||(ax==='x'?[4,5]:[0,1])).forEach(function(i){ms[i]=mi;}); me.material=ms; marbleUV(me,0.60,0.60); }
@@ -651,9 +651,9 @@ function buildWalls(h){
   wall('x',L+T/2,-T,W+T,T,h,[],'-');                                           // zuid
   wall('z',-T/2,-T,L+T,T,h,[{a:3.85,b:4.75,y0:0,y1:2.1}],'+');              // west, met deur
   wall('z',W+T/2,-T,L+T,T,h,[],'-');                                           // oost
-  LAY[curLay].walls.forEach(function(w){wall(w[0],w[1],w[2],w[3],w[4],h);});
-  (LAY[curLay].tiles||[]).forEach(function(a){   // tegels aan de binnenkant van de douche: [midden x, midden z, breed, diep, max. hoogte]
-    var hh=Math.min(a[4],h); marbleUV(B(a[2],hh,a[3],a[0],0,a[1],showerWallMat,walls),0.60,0.60); });
+  LAY[curLay].walls.forEach(function(w){wall(w[0],w[1],w[2],w[3],w[4],h,null,null,showerWallMat);});
+  (LAY[curLay].tiles||[]).forEach(function(a){   // tegels aan de binnenkant van de douche: [midden x, midden z, breed, diep, max. hoogte, begin-hoogte]
+    var y0=a[5]||0, hh=Math.min(a[4],h-y0); if(hh<=0)return; marbleUV(B(a[2],hh,a[3],a[0],y0,a[1],showerWallMat,walls),0.60,0.60); });
 }
 
 // Plafond
