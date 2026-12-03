@@ -722,7 +722,7 @@ function applyTiles(){
     });
     h.appendChild(box); panel.appendChild(h);
   });
-  function mark(){Array.prototype.forEach.call(panel.querySelectorAll('b'),function(t){t.innerHTML='';t.appendChild(document.createTextNode(rows.filter(function(r){return r[0]===t.dataset.k;})[0][1]+': '));var n=document.createElement('span');n.style.fontWeight='400';n.textContent=tileDef(tileSel[t.dataset.k]).name;t.appendChild(n);});Array.prototype.forEach.call(panel.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',tileSel[b.dataset.k]===b.dataset.id?'true':'false');});}
+  function mark(){Array.prototype.forEach.call(panel.querySelectorAll('b[data-k]'),function(t){t.innerHTML='';t.appendChild(document.createTextNode(rows.filter(function(r){return r[0]===t.dataset.k;})[0][1]+': '));var n=document.createElement('span');n.style.fontWeight='400';n.textContent=tileDef(tileSel[t.dataset.k]).name;t.appendChild(n);});Array.prototype.forEach.call(panel.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',tileSel[b.dataset.k]===b.dataset.id?'true':'false');});}
   panel.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;tileSel[b.dataset.k]=b.dataset.id;applyTiles();mark();saveState();});
   document.getElementById('tTiles').addEventListener('click',function(e){var on=panel.hidden;panel.hidden=!on;e.currentTarget.setAttribute('aria-pressed',on);});
   var sr=document.createElement('div'); sr.className='trow';
