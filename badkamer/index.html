@@ -189,7 +189,7 @@ body.hide-names .tag.item{display:none!important}
 if(!window.THREE){document.getElementById('err').style.display='flex';return;}
 
 // ---------- Maten uit de plattegrond (meter). x = naar rechts (oost), z = naar beneden (zuid) in de plattegrond
-var W=2.58, L=4.77, T=0.30;
+var W=2.58, L=4.77, T=0.20;
 function wx(x){return x-W/2;} function wz(z){return z-L/2;}
 
 var stage=document.getElementById('stage');
@@ -525,7 +525,7 @@ addLabel(wcw,'Wc-muurtje','1,20 m hoog',1.0,1.45,4.385); var wcLbl=labels[labels
 var raam=item('Raam','1,60 × 1,40 m, 17 cm in de muur (nis), vensterbank in de muur op 0,70 m, begint 5 cm van de westhoek. Het rechterdeel (0,75 m) kan open.',0.75);
 function buildWindow(h){
   while(raam.children.length)raam.remove(raam.children[0]);
-  var x0=0.05,x1=1.65,cx=(x0+x1)/2,sill=0.70,top=Math.min(2.1,h),zf=-0.22;   // kozijn 17 cm diep in de muur (voorkant op 0,17 m)
+  var x0=0.05,x1=1.65,cx=(x0+x1)/2,sill=0.70,top=Math.min(2.1,h),zf=-0.17;   // kozijn midden 17 cm diep in de muur
   B(0.05,top-sill,0.1,x0+0.025,sill,zf,M.white,raam); B(0.05,top-sill,0.1,x1-0.025,sill,zf,M.white,raam);
   B(x1-x0,0.05,0.1,cx,sill,zf,M.white,raam);
   if(h>=2.1)B(x1-x0,0.05,0.1,cx,2.05,zf,M.white,raam);
@@ -539,7 +539,7 @@ function buildWindow(h){
     B(sx1-sx0,0.03,0.08,(sx0+sx1)/2,gb,zf,M.white,raam); B(sx1-sx0,0.03,0.08,(sx0+sx1)/2,gb+gt-0.03,zf,M.white,raam);
     B(0.02,0.12,0.04,sx0+0.05,gb+gt*0.45,zf+0.05,M.chrome,raam);
   }
-  B(x1-x0,0.03,0.17,cx,sill,-0.085,M.white,raam);   // vensterbank: in de nis, steekt niet de kamer in
+  B(x1-x0,0.03,0.12,cx,sill,-0.06,M.white,raam);   // vensterbank: in de nis, steekt niet de kamer in
 }
 
 var deur=item('Deur','ca. 0,90 × 2,10 m. Draait naar de gang. Zet hem aan of uit met de knop Deur. Tik op de deur om hem te openen of te sluiten.');
