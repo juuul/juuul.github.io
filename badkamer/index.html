@@ -146,6 +146,7 @@ body.hide-names .tag.item{display:none!important}
     <button id="tLight" aria-pressed="false">Licht</button>
     <button id="tBright" aria-pressed="false">Helderheid</button>
     <button id="tSpots" aria-pressed="false">Spotjes</button>
+    <button id="tSpotB" aria-pressed="false">Spotjes helderheid</button>
     <button id="tTiles" aria-pressed="false">Tegels</button>
   </div>
 </div>
@@ -217,15 +218,17 @@ sun.position.set(1.8,5.5,-3.0); sun.target.position.set(0,0,0); scene.add(sun.ta
 sun.shadow.camera.left=-3; sun.shadow.camera.right=3; sun.shadow.camera.top=4; sun.shadow.camera.bottom=-4; sun.shadow.camera.near=0.5; sun.shadow.camera.far=12; sun.shadow.camera.updateProjectionMatrix();
 var sc=sun.shadow.camera; sc.left=-4;sc.right=4;sc.top=5;sc.bottom=-5;sc.near=1;sc.far=18; sun.shadow.bias=-0.0004;
 scene.add(sun);
-// Inbouwspots in het plafond: 2 rijen van 4, zonder schaduw, zodat vloer en wanden gelijkmatig licht krijgen
-var SPOT_POS=[]; [0.65,1.93].forEach(function(x){[0.6,1.8,3.0,4.2].forEach(function(z){SPOT_POS.push([x,z]);});});
-var lamps=SPOT_POS.map(function(q){var l=new THREE.PointLight(0xfff1dc,0.12,7); l.position.set(wx(q[0]),2.3,wz(q[1])); scene.add(l); return l;});
+// Inbouwspots in het plafond: 2 rijen van 8 (16 spots), zonder schaduw, zodat vloer en wanden gelijkmatig licht krijgen
+var SPOT_POS=[]; [0.65,1.93].forEach(function(x){[0.3,0.9,1.5,2.1,2.7,3.3,3.9,4.5].forEach(function(z){SPOT_POS.push([x,z]);});});
+var SPOTB={zacht:0.5,normaal:1,fel:1.8};   // felheid van de spots, los van de zon
+var lamps=SPOT_POS.map(function(q){var l=new THREE.PointLight(0xfff1dc,0.07,6); l.position.set(wx(q[0]),2.3,wz(q[1])); scene.add(l); return l;});
+function setSpotB(b){ lamps.forEach(function(l){l.intensity=0.07*(SPOTB[b]||1);}); }
 function setSpots(on){ lamps.forEach(function(l){l.visible=on;}); spotDiscs.forEach(function(d){d.visible=on;}); }
 function setLight(n,b){
   var L=LIGHTS[n]||LIGHTS.warm, m=BRIGHT[b]||1;
   hemi.color.set(L.c); hemi.intensity=0.9*L.k*m;
   sun.color.set(L.c); sun.intensity=0.5*L.k*m;
-  lamps.forEach(function(l){l.intensity=0.14*L.k*m;});
+  
 }
 
 // ---------- Materialen
@@ -695,14 +698,15 @@ var dims=new THREE.Group(); scene.add(dims);
 })();
 
 // ---------- Toestand en knoppen
-var st=Object.assign({h:1.3,dims:false,ceil:false,wc:true,door:false,aGlass:true,light:'neutraal',bright:'fel',split:1.20,spots:true},saved.st||{});
+var st=Object.assign({h:1.3,dims:false,ceil:false,wc:true,door:false,aGlass:true,light:'neutraal',bright:'fel',spotB:'normaal',split:1.20,spots:true},saved.st||{});
 function setPressed(group,fn){Array.prototype.forEach.call(group.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',fn(b)?'true':'false');});}
 function inLay(k){return k==='all'||k===curLay;}
 function apply(){
-  WALL_SPLIT=st.split; buildWalls(st.h); buildWindow(st.h); fitGlass(st.h); setLight(st.light,st.bright); setSpots(st.spots);
+  WALL_SPLIT=st.split; buildWalls(st.h); buildWindow(st.h); fitGlass(st.h); setLight(st.light,st.bright); setSpots(st.spots); setSpotB(st.spotB);
   var sp=document.getElementById('split'); if(sp){sp.value=Math.round(st.split*100); document.getElementById('splitLbl').textContent=st.split.toFixed(2).replace('.',',')+' m';}
   document.getElementById('tLight').textContent='Licht: '+LIGHT_NAMES[st.light];
   document.getElementById('tBright').textContent='Helderheid: '+st.bright;
+  document.getElementById('tSpotB').textContent='Spotjes helderheid: '+st.spotB;
   document.getElementById('tSpots').textContent='Spotjes: '+(st.spots?'aan':'uit');
   aluWall.material=st.aGlass?M.glass:M.alu; aluItem.userData.name=st.aGlass?'Glaswand':'Aluminium wand';
   aluItem.userData.info=st.aGlass?'0,80 m breed, 2,33 m hoog (tot het plafond). Alternatief voor de aluminium wand: een glaswand tussen het bad en de wasmachine. Nu mat getekend.':'0,80 m breed, 2,33 m hoog (tot het plafond), 3 cm dik. Gesloten aluminium wand tussen het bad en de wasmachine.';
@@ -729,6 +733,7 @@ document.getElementById('tDoor').addEventListener('click',function(){st.door=!st
 document.getElementById('tWc').addEventListener('click',function(){st.wc=!st.wc;clearSel();apply();});
 document.getElementById('tLight').addEventListener('click',function(){var ks=Object.keys(LIGHTS);st.light=ks[(ks.indexOf(st.light)+1)%ks.length];apply();});
 document.getElementById('tBright').addEventListener('click',function(){var ks=Object.keys(BRIGHT);st.bright=ks[(ks.indexOf(st.bright)+1)%ks.length];apply();});
+document.getElementById('tSpotB').addEventListener('click',function(){var ks=Object.keys(SPOTB);st.spotB=ks[(ks.indexOf(st.spotB)+1)%ks.length];apply();});
 document.getElementById('tSpots').addEventListener('click',function(){st.spots=!st.spots;apply();});
 document.getElementById('tGlassA').addEventListener('click',function(){st.aGlass=!st.aGlass;clearSel();apply();});
 document.getElementById('tCeil').addEventListener('click',function(){st.ceil=!st.ceil;if(st.ceil)st.h=2.33;apply();});
