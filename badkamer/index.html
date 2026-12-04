@@ -213,7 +213,7 @@ var LIGHTS={warm:{c:0xffd9a8,k:0.55},neutraal:{c:0xffffff,k:0.75},koel:{c:0xd6e6
 var LIGHT_NAMES={warm:'warm',neutraal:'neutraal',koel:'koel'};
 var BRIGHT={zacht:0.6,normaal:1,fel:1.6};   // felheid: factor op de lichtstand
 var sun=new THREE.DirectionalLight(0xffffff,0.75);
-sun.position.set(wx(0.91),2.0,wz(-3.2)); sun.target.position.set(wx(0.91),0,wz(2.2)); scene.add(sun.target); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+sun.position.set(0.3,9,-0.6); sun.target.position.set(0,0,0); scene.add(sun.target); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-3; sun.shadow.camera.right=3; sun.shadow.camera.top=4; sun.shadow.camera.bottom=-4; sun.shadow.camera.near=0.5; sun.shadow.camera.far=12; sun.shadow.camera.updateProjectionMatrix();
 var sc=sun.shadow.camera; sc.left=-4;sc.right=4;sc.top=5;sc.bottom=-5;sc.near=1;sc.far=18; sun.shadow.bias=-0.0004;
 scene.add(sun);
@@ -287,13 +287,13 @@ function marbleTex(tw,th,nx,ny,pal){
 // Tegelcollectie: elke structuur is 1,2 × 1,2 m en herhaalt zich, zodat de tegelmaat altijd klopt
 var TILES=[
   {id:'effen',name:'Effen wit (gestuct)',plain:1,c:[236,233,226],rough:0.9},
-  {id:'marmer',name:'Marmer wit, glad (vloer 60×60, wand 60×120)',marble:true,rough:0.3},
-  {id:'calacatta',name:'Calacatta, wit met goudbruine aders',marble:true,rough:0.25,pal:{base:[240,238,232],v1:'150,120,80',v2:'120,120,118',b1:'210,200,185',b2:'220,205,180',va:0.75,grout:'#d8d4cc'}},
-  {id:'carrara',name:'Carrara, zachtgrijs met grijze aders',marble:true,rough:0.25,pal:{base:[214,216,218],v1:'120,126,136',v2:'150,154,160',b1:'180,186,194',b2:'196,198,200',va:0.6,grout:'#b8bcc0'}},
-  {id:'nero',name:'Nero Marquina, zwart met witte aders',marble:true,rough:0.25,pal:{base:[46,46,50],v1:'235,235,235',v2:'170,170,176',b1:'70,72,80',b2:'88,80,72',va:0.7,grout:'#5a5c60'}},
-  {id:'emperador',name:'Emperador, bruin met lichte aders',marble:true,rough:0.25,pal:{base:[120,86,62],v1:'205,165,120',v2:'70,48,36',b1:'92,64,46',b2:'150,110,80',va:0.7,grout:'#6a5040'}},
-  {id:'verde',name:'Verde Alpi, groen met witte aders',marble:true,rough:0.25,pal:{base:[84,120,104],v1:'218,228,218',v2:'40,70,60',b1:'60,95,80',b2:'110,150,120',va:0.65,grout:'#4a6a5c'}},
-  {id:'rosa',name:'Rosa, zacht roze met witte aders',marble:true,rough:0.25,pal:{base:[226,190,184],v1:'170,100,110',v2:'240,235,230',b1:'210,160,150',b2:'235,215,205',va:0.6,grout:'#c8aaa4'}},
+  {id:'marmer',name:'Marmer wit, glad (vloer 60×60, wand 60×120)',marble:true,rough:0.6},
+  {id:'calacatta',name:'Calacatta, wit met goudbruine aders',marble:true,rough:0.55,pal:{base:[240,238,232],v1:'150,120,80',v2:'120,120,118',b1:'210,200,185',b2:'220,205,180',va:0.75,grout:'#d8d4cc'}},
+  {id:'carrara',name:'Carrara, zachtgrijs met grijze aders',marble:true,rough:0.55,pal:{base:[214,216,218],v1:'120,126,136',v2:'150,154,160',b1:'180,186,194',b2:'196,198,200',va:0.6,grout:'#b8bcc0'}},
+  {id:'nero',name:'Nero Marquina, zwart met witte aders',marble:true,rough:0.55,pal:{base:[46,46,50],v1:'235,235,235',v2:'170,170,176',b1:'70,72,80',b2:'88,80,72',va:0.7,grout:'#5a5c60'}},
+  {id:'emperador',name:'Emperador, bruin met lichte aders',marble:true,rough:0.55,pal:{base:[120,86,62],v1:'205,165,120',v2:'70,48,36',b1:'92,64,46',b2:'150,110,80',va:0.7,grout:'#6a5040'}},
+  {id:'verde',name:'Verde Alpi, groen met witte aders',marble:true,rough:0.55,pal:{base:[84,120,104],v1:'218,228,218',v2:'40,70,60',b1:'60,95,80',b2:'110,150,120',va:0.65,grout:'#4a6a5c'}},
+  {id:'rosa',name:'Rosa, zacht roze met witte aders',marble:true,rough:0.55,pal:{base:[226,190,184],v1:'170,100,110',v2:'240,235,230',b1:'210,160,150',b2:'235,215,205',va:0.6,grout:'#c8aaa4'}},
   {id:'zee',name:'Zeegroen glanzend 10×10',tw:0.10,th:0.10,c:[62,156,146],v:16,grout:'#cfd9d7',rough:0.12},
   {id:'petrol',name:'Petrolblauw metro 15×7,5',tw:0.15,th:0.075,brick:1,c:[26,96,116],v:12,grout:'#c9d3d6',rough:0.12},
   {id:'turq',name:'Turquoise mozaïek 5×5',tw:0.05,th:0.05,c:[56,178,186],v:22,grout:'#d4dcdc',rough:0.15},
