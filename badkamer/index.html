@@ -207,13 +207,13 @@ controls.enableDamping=true; controls.dampingFactor=0.08;
 controls.minDistance=1.2; controls.maxDistance=16; controls.maxPolarAngle=Math.PI/2-0.01;
 
 // ---------- Licht
-var hemi=new THREE.HemisphereLight(0xffffff,0xaab4c0,0.85); scene.add(hemi);
+var hemi=new THREE.HemisphereLight(0xffffff,0xd8dde2,0.85); scene.add(hemi);
 // Lichtstanden: kleur van het zonlicht en de sterkte (factor op alle lampen)
 var LIGHTS={warm:{c:0xffd9a8,k:0.55},neutraal:{c:0xffffff,k:0.75},koel:{c:0xd6e6ff,k:0.85}};
 var LIGHT_NAMES={warm:'warm',neutraal:'neutraal',koel:'koel'};
 var BRIGHT={zacht:0.6,normaal:1,fel:1.6};   // felheid: factor op de lichtstand
 var sun=new THREE.DirectionalLight(0xffffff,0.75);
-sun.position.set(0.3,9,-0.6); sun.target.position.set(0,0,0); scene.add(sun.target); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+sun.position.set(1.8,5.5,-3.0); sun.target.position.set(0,0,0); scene.add(sun.target); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-3; sun.shadow.camera.right=3; sun.shadow.camera.top=4; sun.shadow.camera.bottom=-4; sun.shadow.camera.near=0.5; sun.shadow.camera.far=12; sun.shadow.camera.updateProjectionMatrix();
 var sc=sun.shadow.camera; sc.left=-4;sc.right=4;sc.top=5;sc.bottom=-5;sc.near=1;sc.far=18; sun.shadow.bias=-0.0004;
 scene.add(sun);
@@ -221,9 +221,9 @@ var lamp=new THREE.PointLight(0xfff1dc,0.35,9); lamp.position.set(0,2.3,0); scen
 function setSpots(on){ lamp.visible=on; spotDiscs.forEach(function(d){d.visible=on;}); }
 function setLight(n,b){
   var L=LIGHTS[n]||LIGHTS.warm, m=BRIGHT[b]||1;
-  hemi.color.set(L.c); hemi.intensity=0.85*L.k*m;
-  sun.color.set(L.c); sun.intensity=0.75*L.k*m;
-  lamp.intensity=0.35*L.k*m;
+  hemi.color.set(L.c); hemi.intensity=1.15*L.k*m;
+  sun.color.set(L.c); sun.intensity=0.5*L.k*m;
+  lamp.intensity=0.5*L.k*m;
 }
 
 // ---------- Materialen
