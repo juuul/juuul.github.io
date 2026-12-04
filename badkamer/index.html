@@ -217,13 +217,15 @@ sun.position.set(1.8,5.5,-3.0); sun.target.position.set(0,0,0); scene.add(sun.ta
 sun.shadow.camera.left=-3; sun.shadow.camera.right=3; sun.shadow.camera.top=4; sun.shadow.camera.bottom=-4; sun.shadow.camera.near=0.5; sun.shadow.camera.far=12; sun.shadow.camera.updateProjectionMatrix();
 var sc=sun.shadow.camera; sc.left=-4;sc.right=4;sc.top=5;sc.bottom=-5;sc.near=1;sc.far=18; sun.shadow.bias=-0.0004;
 scene.add(sun);
-var lamp=new THREE.PointLight(0xfff1dc,0.35,9); lamp.position.set(0,2.3,0); scene.add(lamp);
-function setSpots(on){ lamp.visible=on; spotDiscs.forEach(function(d){d.visible=on;}); }
+// Inbouwspots in het plafond: 2 rijen van 4, zonder schaduw, zodat vloer en wanden gelijkmatig licht krijgen
+var SPOT_POS=[]; [0.65,1.93].forEach(function(x){[0.6,1.8,3.0,4.2].forEach(function(z){SPOT_POS.push([x,z]);});});
+var lamps=SPOT_POS.map(function(q){var l=new THREE.PointLight(0xfff1dc,0.12,7); l.position.set(wx(q[0]),2.3,wz(q[1])); scene.add(l); return l;});
+function setSpots(on){ lamps.forEach(function(l){l.visible=on;}); spotDiscs.forEach(function(d){d.visible=on;}); }
 function setLight(n,b){
   var L=LIGHTS[n]||LIGHTS.warm, m=BRIGHT[b]||1;
-  hemi.color.set(L.c); hemi.intensity=1.15*L.k*m;
+  hemi.color.set(L.c); hemi.intensity=0.9*L.k*m;
   sun.color.set(L.c); sun.intensity=0.5*L.k*m;
-  lamp.intensity=0.5*L.k*m;
+  lamps.forEach(function(l){l.intensity=0.14*L.k*m;});
 }
 
 // ---------- Materialen
@@ -678,7 +680,7 @@ function buildWalls(h){
 
 // Plafond
 var ceiling=new THREE.Mesh(new THREE.BoxGeometry(W+2*T,0.04,L+T+TN),M.wall); ceiling.position.set(0,2.35,(T-TN)/2); ceiling.castShadow=true; ceiling.receiveShadow=true; scene.add(ceiling);
-var spotDiscs=[1.2,3.4].map(function(z){var d=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.01,24),M.light); d.position.set(0,-0.025,wz(z)-ceiling.position.z); ceiling.add(d); return d;});
+var spotDiscs=SPOT_POS.map(function(q){var d=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.01,24),M.light); d.position.set(wx(q[0]),-0.025,wz(q[1])-ceiling.position.z); ceiling.add(d); return d;});
 
 // ---------- Maatlijnen
 var dims=new THREE.Group(); scene.add(dims);
