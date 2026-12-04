@@ -189,7 +189,7 @@ body.hide-names .tag.item{display:none!important}
 if(!window.THREE){document.getElementById('err').style.display='flex';return;}
 
 // ---------- Maten uit de plattegrond (meter). x = naar rechts (oost), z = naar beneden (zuid) in de plattegrond
-var W=2.58, L=4.77, T=0.20;
+var W=2.58, L=4.77, T=0.20, TN=0.27;   // TN = dikte buitenmuur (noord, met raam)
 function wx(x){return x-W/2;} function wz(z){return z-L/2;}
 
 var stage=document.getElementById('stage');
@@ -658,18 +658,18 @@ function wall(ax,fixed,a0,a1,t,h,ops,inner,mat,mside){   // mat: tegel voor de k
 }
 function buildWalls(h){
   while(walls.children.length)walls.remove(walls.children[0]);
-  wall('x',-T/2,-T,W+T,T,h,h>0.75?[{a:0.05,b:1.65,y0:0.70,y1:2.1}]:[],'+');   // noord, met raam
-  wall('x',L+T/2,-T,W+T,T,h,[],'-');                                           // zuid
-  wall('z',-T/2,-T,L+T,T,h,[{a:3.85,b:4.75,y0:0,y1:2.1}],'+');              // west, met deur
-  wall('z',W+T/2,-T,L+T,T,h,[],'-');                                           // oost
+  wall('x',-TN/2,-TN,W+T,TN,h,h>0.75?[{a:0.05,b:1.65,y0:0.70,y1:2.1}]:[],'+');   // noord, met raam
+  wall('x',L+T/2,-TN,W+T,T,h,[],'-');                                           // zuid
+  wall('z',-T/2,-TN,L+T,T,h,[{a:3.85,b:4.75,y0:0,y1:2.1}],'+');              // west, met deur
+  wall('z',W+T/2,-TN,L+T,T,h,[],'-');                                           // oost
   LAY[curLay].walls.forEach(function(w){wall(w[0],w[1],w[2],w[3],w[4],h,null,null,showerWallMat,w[5]);});
   (LAY[curLay].tiles||[]).forEach(function(a){   // tegels aan de binnenkant van de douche: [midden x, midden z, breed, diep, max. hoogte, begin-hoogte]
     var y0=a[5]||0, hh=Math.min(a[4],h-y0); if(hh<=0)return; marbleUV(B(a[2],hh,a[3],a[0],y0,a[1],showerWallMat,walls),0.60,0.60); });
 }
 
 // Plafond
-var ceiling=new THREE.Mesh(new THREE.BoxGeometry(W+2*T,0.04,L+2*T),M.wall); ceiling.position.set(0,2.35,0); ceiling.castShadow=true; ceiling.receiveShadow=true; scene.add(ceiling);
-var spotDiscs=[1.2,3.4].map(function(z){var d=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.01,24),M.light); d.position.set(0,-0.025,wz(z)); ceiling.add(d); return d;});
+var ceiling=new THREE.Mesh(new THREE.BoxGeometry(W+2*T,0.04,L+T+TN),M.wall); ceiling.position.set(0,2.35,(T-TN)/2); ceiling.castShadow=true; ceiling.receiveShadow=true; scene.add(ceiling);
+var spotDiscs=[1.2,3.4].map(function(z){var d=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.01,24),M.light); d.position.set(0,-0.025,wz(z)-ceiling.position.z); ceiling.add(d); return d;});
 
 // ---------- Maatlijnen
 var dims=new THREE.Group(); scene.add(dims);
@@ -684,7 +684,7 @@ var dims=new THREE.Group(); scene.add(dims);
 })();
 
 // ---------- Toestand en knoppen
-var st=Object.assign({h:1.3,dims:false,ceil:false,wc:true,door:false,aGlass:true,light:'warm',bright:'normaal',split:1.20,spots:true},saved.st||{});
+var st=Object.assign({h:1.3,dims:false,ceil:false,wc:true,door:false,aGlass:true,light:'neutraal',bright:'fel',split:1.20,spots:true},saved.st||{});
 function setPressed(group,fn){Array.prototype.forEach.call(group.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',fn(b)?'true':'false');});}
 function inLay(k){return k==='all'||k===curLay;}
 function apply(){
