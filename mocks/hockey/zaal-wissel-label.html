@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Zaal: met wie gewisseld</title>
+<style>
+:root{--g:#16a34a;--bg:#f3f4f6;--k:#fff;--t:#111827;--m:#6b7280;--blauw:#2563eb}
+*{box-sizing:border-box}body{margin:0;font:16px system-ui;background:var(--bg);color:var(--t);padding:12px;max-width:430px;margin:auto}
+h1{font-size:18px;margin:0 0 4px}p.s{color:var(--m);font-size:14px;margin:0 0 10px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;padding:10px 4px;border:2px solid #d1d5db;border-radius:10px;background:var(--k);font-weight:600}
+.tabs button.on{border-color:var(--blauw);color:var(--blauw)}
+.veld{background:#15803d;border-radius:14px;padding:14px 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px 6px;justify-items:center;margin-bottom:10px}
+.sp{position:relative;width:96px;height:58px;border-radius:30px;background:#dcfce7;border:3px solid #86efac;display:flex;align-items:center;justify-content:center;font-weight:700;text-align:center;line-height:1.1}
+.sp.nieuw{border-color:#2563eb;background:#dbeafe}
+.sp .c{position:absolute;top:-10px;right:-6px;background:#fff;border-radius:10px;padding:0 6px;font-size:12px;font-weight:700;border:1px solid #d1d5db}
+.pill{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#1e3a8a;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;overflow:hidden}
+.pill i{position:absolute;left:0;bottom:0;height:3px;background:#93c5fd;width:100%}
+.bank{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.t{position:relative;background:var(--k);border-radius:12px;padding:10px;display:flex;justify-content:space-between;align-items:center;font-weight:700;border:2px solid #e5e7eb;overflow:hidden}
+.t small{display:block;color:var(--m);font-weight:600;font-size:12px}
+.t .voor{display:block;color:#1e3a8a;font-size:13px;font-weight:700}
+.t i{position:absolute;left:0;bottom:0;height:3px;background:var(--blauw)}
+.knop{width:100%;margin:12px 0 4px;padding:12px;border:0;border-radius:10px;background:var(--blauw);color:#fff;font-weight:700;font-size:16px}
+.rij{display:flex;gap:8px}.rij button{flex:1}.sec{background:#e5e7eb;color:var(--t)}
+.klok{text-align:center;color:var(--m);font-size:13px;margin:6px 0}
+.leg{font-size:13px;color:var(--m);margin-top:10px}
+</style></head><body>
+<h1>Zaal: met wie gewisseld</h1>
+<p class="s">Fictieve gegevens. Na een wissel blijft 3 minuten zichtbaar wie voor wie kwam. Tik op Wissel om te proberen.</p>
+<div class="tabs"><button data-v="a" class="on">A: bij het veld</button><button data-v="b">B: bij de bank</button><button data-v="c">C: allebei</button></div>
+<div class="veld" id="veld"></div>
+<div class="bank" id="bank"></div>
+<div class="klok" id="klok">Nog geen wissel</div>
+<div class="rij"><button class="knop" id="w">Wissel Roos ↔ Sophie</button><button class="knop sec" id="ff">+2:30 spoelen</button></div>
+<div class="leg"><b>A</b> blauw label onder de invaller op het veld: "voor Roos". <b>B</b> tekst op de banktegel van wie eruit ging: "voor Sophie". <b>C</b> beide. Een dun streepje loopt leeg in 3 minuten, daarna verdwijnt alles vanzelf. Alleen zichtbaar bij zaal; geen extra tikken nodig.</div>
+<script>
+const DUUR=180000;let v='a',veld=['Yara','Roos','Nina','Tess','Emma','Lotte'],bank=['Sophie','Anna'],tel={Roos:0,Sophie:0},wis=null,extra=0;
+const nu=()=>Date.now()+extra;
+function teken(){const rest=wis?Math.max(0,DUUR-(nu()-wis.t)):0;if(wis&&!rest)wis=null;const p=wis?rest/DUUR*100:0;
+ const toonVeld=wis&&(v==='a'||v==='c'),toonBank=wis&&(v==='b'||v==='c');
+ document.getElementById('veld').innerHTML=veld.map(n=>{const nw=wis&&n===wis.in;return `<div class="sp ${nw?'nieuw':''}">${n}${nw&&toonVeld?`<span class="pill">↔ voor ${wis.uit}<i style="width:${p}%"></i></span>`:''}</div>`}).join('');
+ document.getElementById('bank').innerHTML=bank.map(n=>{const uit=wis&&n===wis.uit;return `<div class="t"><span>${n}${uit&&toonBank?`<span class="voor">↔ voor ${wis.in}</span>`:''}<small>0:00</small></span><span>${tel[n]||0}×</span>${uit&&toonBank?`<i style="width:${p}%"></i>`:''}</div>`}).join('');
+ document.getElementById('klok').textContent=wis?`Label nog ${Math.floor(rest/60000)}:${String(Math.ceil(rest%60000/1000)%60).padStart(2,'0')}`:'Nog geen wissel';
+ document.getElementById('w').textContent=`Wissel ${veld.includes('Roos')?'Roos ↔ Sophie':'Sophie ↔ Roos'}`}
+document.getElementById('w').onclick=()=>{const a=veld.includes('Roos')?'Roos':'Sophie',b=a==='Roos'?'Sophie':'Roos';veld=veld.map(n=>n===a?b:n);bank=bank.map(n=>n===b?a:n);tel[a]=(tel[a]||0)+1;wis={in:b,uit:a,t:nu()};teken()};
+document.getElementById('ff').onclick=()=>{extra+=150000;teken()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');v=b.dataset.v;teken()});
+setInterval(teken,1000);teken();
+</script></body></html>
