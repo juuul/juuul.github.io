@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup journey (fictief)</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#222;--mute:#666;--line:#ddd9cf;--acc:#2d5a4a;
+--s0:#e6e3da;--s1:#e3ecf5;--s2:#f3e8c8;--s3:#d4ead8;--s4:#2d5a4a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:12px}
+.scherm{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 24px}
+.label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+h1,h2,h3{margin:.2em 0 .5em;line-height:1.25}h1{font-size:1.4rem}h2{font-size:1.15rem}h3{font-size:1rem}
+.nep{background:#fff7d6;border:1px solid #e6d58a;border-radius:8px;padding:8px 12px;margin:0 0 16px;font-size:14px}
+.knoppen{display:grid;gap:12px;grid-template-columns:1fr}
+.groot{display:block;padding:20px;border:2px solid var(--acc);border-radius:12px;background:#fff;color:var(--ink);text-decoration:none}
+.groot b{display:block;font-size:1.2rem;color:var(--acc)}.groot span{color:var(--mute);font-size:14px}
+.st{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.st.s0{background:var(--s0)}.st.s1{background:var(--s1)}.st.s2{background:var(--s2)}.st.s3{background:var(--s3)}.st.s4{background:var(--s4);color:#fff}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--line);padding:5px 4px;text-align:center;vertical-align:top}
+th{background:#faf9f5;font-weight:600}td:first-child,th:first-child{text-align:left}
+td.nu{background:var(--s1);font-weight:600}td.nu.s1{background:var(--s1)}td.nu.s0{background:var(--s0)}
+.ids{font-size:12px;color:var(--mute);text-align:left}
+.ond{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin:8px 0 16px}
+.ond div{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:14px}
+.lam{display:grid;gap:12px;grid-template-columns:1fr}
+.lam>section{background:#faf9f5;border:1px solid var(--line);border-radius:10px;padding:10px}
+.kaart{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0;font-size:14px}
+.kaart .id{font-weight:700}.kaart .m{color:var(--mute);font-size:13px;margin:4px 0}
+button{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:8px;cursor:pointer;min-height:40px}
+button.ok{background:var(--acc);color:#fff}
+.veld{border:1px dashed var(--acc);border-radius:10px;padding:12px;margin-top:16px}
+.veld input{font:inherit;width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;margin:6px 0}
+.veld .melding{background:#fdecea;border-radius:6px;padding:6px 10px;font-size:14px}
+@media(min-width:900px){.knoppen{grid-template-columns:1fr 1fr}.lam{grid-template-columns:repeat(4,1fr)}main{padding:24px}}
+</style>
+</head>
+<body>
+<main>
+<p class="nep">Mockup, fictieve inhoud. Niets is gebouwd. Statussen: Idee, Onderzocht, Ontworpen, MVP ready, Live.</p>
+
+<div class="scherm">
+<div class="label">Scherm 1</div>
+<h1>Ontwikkeling</h1>
+<p>Kies hoe je naar de voortgang kijkt.</p>
+<div class="knoppen">
+<a class="groot" href="#motor"><b>Architectuur (motor)</b><span>Hoe ver is elk onderdeel? O1 t/m O8</span></a>
+<a class="groot" href="#type"><b>Taxatie-type</b><span>Hoe ver is V1, V2, V5a, V3?</span></a>
+</div>
+</div>
+
+<div class="scherm" id="motor">
+<div class="label">Scherm 2</div>
+<h1>Motor: onderdelen</h1>
+<p>De vakjes met kleur laten de huidige status zien.</p>
+<div class="tw"><table id="tab"></table></div>
+</div>
+
+<div class="scherm" id="type">
+<div class="label">Scherm 3</div>
+<h1>Type V1</h1>
+<h2>Onderdelen die V1 nodig heeft</h2>
+<div class="ond" id="ond"></div>
+<div class="lam" id="lam"></div>
+
+<div class="veld">
+<h3>Voorbeeld: elk veld uit data óf met de hand</h3>
+<div class="melding">Adres niet gevonden in de bron. Vul het zelf in, het rapport gaat door.</div>
+<label>Straat en huisnummer<input value="" placeholder="Bijvoorbeeld: Voorbeeldstraat 1"></label>
+<label>Postcode en plaats<input value="" placeholder="Bijvoorbeeld: 1234 AB Voorbeeldstad"></label>
+<span class="st s0">Met de hand ingevuld</span> <span class="st s3">Uit data: bouwjaar</span>
+</div>
+</div>
+</main>
+<script>
+const S=["Idee","Onderzocht","Ontworpen","MVP ready","Live"];
+const O=[
+["O1","Invoer",0,"R01 R04 C03"],["O2","Data ophalen",1,"R07 C01 G020"],
+["O3","Rekenkern",0,"R03 C02 G021"],["O4","Rapport",0,"R02 R05 C03 C04"],
+["O5","Levering en opslag",0,"R08"],["O6","Betaling",0,"nog geen (V2+)"],
+["O7","Taxateur-stap",0,"nog geen (V5a, V3)"],["O8","Beheer",0,"R08 R10"]];
+const st=i=>`<span class="st s${i}">${S[i]}</span>`;
+document.getElementById("tab").innerHTML=
+"<tr><th>Onderdeel</th>"+S.map(s=>`<th>${s}</th>`).join("")+"</tr>"+
+O.map(o=>`<tr><td><b>${o[0]}</b> ${o[1]}<div class="ids">${o[3]}</div></td>`+S.map((s,i)=>i==o[2]?`<td class="nu s${i<1?0:1}">&#9679;</td>`:"<td></td>").join("")+"</tr>").join("");
+document.getElementById("ond").innerHTML=O.filter(o=>!["O6","O7"].includes(o[0])).map(o=>`<div><b>${o[0]}</b> ${o[1]}<br>${st(o[2])}</div>`).join("");
+const L={
+"Onderzoek":[["R04","Stopregels en meldingen",0,"onderzoeker"],["R07","Toegang open data",1,"onderzoeker"],["R05","Voorbeeldrapport (mockup)",0,"onderzoeker"]],
+"Ontwerp":[["R01","Invoer v0",1,"ontwerper"],["R02","Inhoud rapport v0",0,"ontwerper"],["R03","Rekenregel v0",0,"ontwerper"],["R06","Functioneel ontwerp v0",0,"ontwerper"],["R08","Architectuur v0",0,"ontwerper"],["R09","Bouwplan",0,"ontwerper"]],
+"Bouw":[["R10","Start bouw",0,"bouwer"],["C01","Open data koppelen (O2)",0,"bouwer"],["C02","Rekenkern v0 (O3)",0,"bouwer"],["C03","Invoer naar pdf (O1+O4)",0,"bouwer"],["C04","Controle eerste rapport",0,"controleur"],["C05","Testen met echte woningen",0,"bouwer"]],
+"Mensen":[["G020","EP-Online API-key aanvragen","open","Juliaan"],["G021","Testwoningen aanleveren (niet op de site)","open","Gary"]]};
+const P={R:"docs/rapport/PLAN-RAPPORT.md",C:"docs/rapport/PLAN-BOUW.md",G:"docs/data/acties.yaml"};
+document.getElementById("lam").innerHTML=Object.entries(L).map(([n,ks])=>`<section><h3>${n}</h3>`+ks.map(k=>{
+const s=typeof k[2]=="number"?st(k[2]):`<span class="st s0">Open</span>`;
+const p=k[0][0]=="G"?`Doe actie ${k[0]} uit ${P.G}.`:`Voer taak ${k[0]} uit uit ${P[k[0][0]]}.`;
+return `<div class="kaart"><span class="id">${k[0]}</span> ${k[1]}<div class="m">${s} &middot; ${k[3]}</div><button data-p="${p}">Kopieer prompt</button></div>`}).join("")+"</section>").join("");
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(!b)return;
+const t=b.dataset.p,done=()=>{b.textContent="Gekopieerd";b.classList.add("ok");setTimeout(()=>{b.textContent="Kopieer prompt";b.classList.remove("ok")},1500)};
+if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,done);else done()});
+</script>
+</body>
+</html>
