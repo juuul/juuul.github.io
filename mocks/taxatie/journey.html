@@ -93,7 +93,7 @@ const L={
 "Onderzoek":[["R04","Stopregels en meldingen",0,"onderzoeker"],["R07","Toegang open data",1,"onderzoeker"],["R05","Voorbeeldrapport (mockup)",0,"onderzoeker"]],
 "Ontwerp":[["R01","Invoer v0",1,"ontwerper"],["R02","Inhoud rapport v0",0,"ontwerper"],["R03","Rekenregel v0",0,"ontwerper"],["R06","Functioneel ontwerp v0",0,"ontwerper"],["R08","Architectuur v0",0,"ontwerper"],["R09","Bouwplan",0,"ontwerper"]],
 "Bouw":[["R10","Start bouw",0,"bouwer"],["C01","Open data koppelen (O2)",0,"bouwer"],["C02","Rekenkern v0 (O3)",0,"bouwer"],["C03","Invoer naar pdf (O1+O4)",0,"bouwer"],["C04","Controle eerste rapport",0,"controleur"],["C05","Testen met echte woningen",0,"bouwer"]],
-"Mensen":[["G020","EP-Online API-key aanvragen","open","Juliaan"],["G021","Testwoningen aanleveren (niet op de site)","open","Gary"]]};
+"Mensen":[["G020","EP-Online API-key aanvragen","open","Techniek"],["G021","Testwoningen aanleveren (niet op de site)","open","Zaken"]]};
 const P={R:"docs/rapport/PLAN-RAPPORT.md",C:"docs/rapport/PLAN-BOUW.md",G:"docs/data/acties.yaml"};
 document.getElementById("lam").innerHTML=Object.entries(L).map(([n,ks])=>`<section><h3>${n}</h3>`+ks.map(k=>{
 const s=typeof k[2]=="number"?st(k[2]):`<span class="st s0">Open</span>`;
