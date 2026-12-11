@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup kies je pad (fictief)</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#222;--mute:#666;--line:#ddd9cf;--acc:#2d5a4a;--nu:#fff7d6;--nuL:#e6d58a;--ok:#d4ead8;--wacht:#e6e3da}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:12px}
+.scherm{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 24px}
+.label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+h1,h2,h3{margin:.2em 0 .5em;line-height:1.25}h1{font-size:1.35rem}h2{font-size:1.1rem}h3{font-size:1rem}
+a{color:var(--acc)}
+.nep{background:var(--nu);border:1px solid var(--nuL);border-radius:8px;padding:8px 12px;margin:0 0 14px;font-size:14px}
+nav.menu{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;margin:0 0 10px;border-bottom:1px solid var(--line)}
+nav.menu a{white-space:nowrap;padding:5px 11px;border-radius:99px;border:1px solid var(--line);text-decoration:none;font-size:14px;color:var(--ink)}
+nav.menu a.act{background:var(--acc);color:#fff;border-color:var(--acc)}
+nav.menu a.ach{color:var(--mute);border-style:dashed}
+.kaarten{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){.kaarten{grid-template-columns:repeat(3,1fr)}}
+.kaart{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;text-decoration:none;color:var(--ink);display:block}
+.kaart.v1{border:2px solid var(--acc)}
+.kaart h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.kaart small{color:var(--mute);font-weight:400}
+.fase{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:99px;background:#e3ecf5}
+.bar{height:8px;background:var(--wacht);border-radius:99px;overflow:hidden;margin:8px 0 2px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.pct{font-size:12px;color:var(--mute)}
+.rij{font-size:14px;margin:6px 0 0}.rij b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:600}
+.open{margin-top:8px;font-size:13px;font-weight:600}
+.nuBox{background:var(--nu);border:2px solid var(--nuL);border-radius:12px;padding:10px 12px;margin:0 0 14px}
+.nuBox ol{margin:6px 0 0;padding-left:0;list-style:none}
+.nuBox li{background:#fff;border:1px solid var(--nuL);border-radius:8px;padding:8px 10px;margin:6px 0}
+.nuBox li a{font-weight:700;text-decoration:none}
+.meta{font-size:13px;color:var(--mute)}
+.chip{display:inline-block;padding:0 8px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--line);background:#faf9f5;white-space:nowrap}
+.chip.nu{background:var(--nu);border-color:var(--nuL)}.chip.ok{background:var(--ok)}.chip.wacht{background:var(--wacht)}.chip.bezig{background:#e3ecf5}
+.filter{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;align-items:center;font-size:14px}
+.filter button{font:inherit;font-size:13px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.filter button.act{background:var(--acc);color:#fff;border-color:var(--acc)}
+details.fs{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;background:#fff}
+details.fs>summary{cursor:pointer;padding:10px 12px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:8px}
+details.fs>summary::-webkit-details-marker{display:none}
+details.fs>summary::before{content:"\25B8";margin-right:6px}
+details.fs[open]>summary::before{content:"\25BE"}
+details.fs>summary span.n{font-weight:400;font-size:13px;color:var(--mute);margin-left:auto}
+details.fs.klaar{background:#f2f8f3}
+.stap{border-top:1px solid var(--line);padding:8px 12px;font-size:14px}
+.stap .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.stap .id{font-weight:700;min-width:36px}
+.stap .titel{flex:1 1 180px}
+.stap .sub{font-size:12px;color:var(--mute);margin:2px 0 0 0}
+.stap.nu{background:var(--nu)}
+.lam{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--mute)}
+.taak{margin:8px 0 2px;border:1px solid var(--acc);border-radius:10px;padding:10px;background:#fff}
+.taak h4{margin:0 0 4px;font-size:15px}
+.taak dl{margin:6px 0;font-size:13px}.taak dt{font-weight:700;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-top:6px}.taak dd{margin:0}
+pre{background:#f3f2ee;border-radius:8px;padding:8px;font-size:12px;white-space:pre-wrap;margin:4px 0}
+.knop{font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:8px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.pijl{font-size:13px;color:var(--mute);margin:12px 0 4px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+
+<p class="nep">Mockup, fictief voorbeeld. Echte taak-ids en statussen van pad V1 (stand 2026-12-11). Voortgang van de andere paden is ter illustratie. Rollen: Techniek, Zaken, Agent.</p>
+
+<!-- ============ SCHERM 1 ============ -->
+<section class="scherm" id="start">
+<div class="label">Scherm 1 · Start: kies je pad</div>
+<nav class="menu">
+<a class="act" href="#start">Start</a><a href="#pad-v1">V1</a><a href="#start">V2</a><a href="#start">V5a</a><a href="#start">V5b</a><a href="#start">V3</a><a href="#start">V4</a><a class="ach" href="#start">Achtergrond &#9662;</a>
+</nav>
+<h1>Welk pad wil je volgen?</h1>
+<p class="meta">Elk pad is een soort taxatie. Kies er één: je ziet wat er nu moet gebeuren.</p>
+
+<div class="kaarten">
+<a class="kaart v1" href="#pad-v1">
+<h3>V1 <small>Gratis schatting op scherm</small></h3>
+<span class="fase">Fase: Bouw</span>
+<div class="bar"><i style="width:84%"></i></div><div class="pct">27 van 32 stappen klaar</div>
+<div class="rij"><b>Nu aan zet</b>Zaken: functioneel ontwerp goedkeuren (G023)</div>
+<div class="rij"><b>Daarna</b>Testen met echte woningen (C11)</div>
+<div class="open">14 open</div>
+</a>
+
+<a class="kaart" href="#start">
+<h3>V2 <small>Rapport voor consument</small></h3>
+<span class="fase">Fase: Onderzoek</span>
+<div class="bar"><i style="width:30%"></i></div><div class="pct">3 van 10 stappen klaar</div>
+<div class="rij"><b>Nu aan zet</b>Zaken: offertes transactiedata (G002)</div>
+<div class="rij"><b>Daarna</b>Betaalmethode kiezen</div>
+<div class="open">5 open</div>
+</a>
+
+<a class="kaart" href="#start">
+<h3>V5a <small>Rapport met doel en peildatum</small></h3>
+<span class="fase">Fase: Ontwerp</span>
+<div class="bar"><i style="width:15%"></i></div><div class="pct">1 van 7 stappen klaar</div>
+<div class="rij"><b>Nu aan zet</b>Agent: velden doel en peildatum ontwerpen</div>
+<div class="rij"><b>Daarna</b>Taxateur kijkt mee (O7)</div>
+<div class="open">1 open</div>
+</a>
+
+<a class="kaart" href="#start">
+<h3>V5b <small>Check: WOZ te hoog?</small></h3>
+<span class="fase">Fase: Onderzoek</span>
+<div class="bar"><i style="width:10%"></i></div><div class="pct">1 van 8 stappen klaar</div>
+<div class="rij"><b>Nu aan zet</b>Agent: bezwaartermijnen uitzoeken</div>
+<div class="rij"><b>Daarna</b>Drempel voor "kans" bepalen</div>
+<div class="open">0 open</div>
+</a>
+
+<a class="kaart" href="#start">
+<h3>V3 <small>Hypotheektaxatie met taxateur</small></h3>
+<span class="fase">Fase: Onderzoek</span>
+<div class="bar"><i style="width:12%"></i></div><div class="pct">1 van 9 stappen klaar</div>
+<div class="rij"><b>Nu aan zet</b>Zaken: bank of Calcasa bellen (G003)</div>
+<div class="rij"><b>Daarna</b>Taxateur spreken (G004)</div>
+<div class="open">5 open</div>
+</a>
+
+<a class="kaart" href="#start">
+<h3>V4 <small>Met foto's van de woning</small></h3>
+<span class="fase">Fase: Onderzoek</span>
+<div class="bar"><i style="width:5%"></i></div><div class="pct">0 van 8 stappen klaar</div>
+<div class="rij"><b>Nu aan zet</b>Zaken: Kadaster-tarieven vragen (G001)</div>
+<div class="rij"><b>Daarna</b>Fotoregels uitwerken</div>
+<div class="open">3 open</div>
+</a>
+</div>
+
+<p class="meta" style="margin-top:14px">Achtergrond (Bouwstenen, Ontwerp, Advies, Onderwerpen, Aannames, Besluiten, Bronnen, Archief) zit in het menu, ingeklapt.</p>
+</section>
+
+<!-- ============ SCHERM 2 ============ -->
+<section class="scherm" id="pad-v1">
+<div class="label">Scherm 2 · Pad V1</div>
+<nav class="menu">
+<a href="#start">Start</a><a class="act" href="#pad-v1">V1</a><a href="#start">V2</a><a href="#start">V5a</a><a href="#start">V5b</a><a href="#start">V3</a><a href="#start">V4</a><a class="ach" href="#start">Achtergrond &#9662;</a>
+</nav>
+<h1>V1 · Gratis schatting op scherm</h1>
+<div class="bar"><i style="width:84%"></i></div><div class="pct">27 van 32 stappen klaar · fase Bouw · 14 open</div>
+
+<div class="nuBox" style="margin-top:12px">
+<h2>Nu aan zet <span class="meta">(max 3)</span></h2>
+<ol>
+<li><a href="#g023">G023</a> · Functioneel ontwerp v0 goedkeuren <br><span class="chip nu">Zaken</span> <span class="meta">opent: de rest van het ontwerp</span></li>
+<li><a href="#g021">G021</a> · 12 tot 20 testwoningen aanleveren <br><span class="chip nu">Zaken</span> <span class="meta">opent: C11 testen</span></li>
+<li><a href="#g030">G030</a> · Cloudflare Access op /app/ zetten <br><span class="chip nu">Techniek</span> <span class="meta">opent: C10 live zetten</span></li>
+</ol>
+</div>
+
+<div class="filter" role="group" aria-label="Filter wie">
+Wie:
+<button class="act" data-w="alle">Alle</button>
+<button data-w="Techniek">Techniek</button>
+<button data-w="Zaken">Zaken</button>
+<button data-w="Agent">Agent</button>
+</div>
+
+<details class="fs klaar">
+<summary>Onderzoek <span class="n">2 van 2 klaar</span></summary>
+<div class="stap" data-w="Agent"><div class="top"><span class="id">R07</span><span class="titel">Toegang open data</span><span class="chip ok">klaar</span><span class="chip">Agent</span></div></div>
+<div class="stap" data-w="Agent"><div class="top"><span class="id">R04</span><span class="titel">Stopregels en meldingen</span><span class="chip ok">klaar</span><span class="chip">Agent</span></div></div>
+</details>
+
+<details class="fs klaar">
+<summary>Ontwerp <span class="n">9 van 9 stappen klaar, 8 acties open</span></summary>
+<div class="stap" data-w="Agent"><div class="top"><span class="id">R01 – R06</span><span class="titel">Invoer, inhoud, rekenregel, voorbeeldrapport, functioneel ontwerp</span><span class="chip ok">klaar</span></div></div>
+<div class="stap" data-w="Agent"><div class="top"><span class="id">R08, R09</span><span class="titel">Architectuur en bouwplan</span><span class="chip ok">klaar</span></div></div>
+</details>
+
+<details class="fs" open>
+<summary>Bouw <span class="n">13 van 16 klaar</span></summary>
+
+<div class="stap" data-w="Agent"><div class="top"><span class="id">C01 – C09</span><span class="titel">Motor, bronnen, rekenkern, scherm, pdf, controle, container</span><span class="chip ok">klaar</span><span class="lam">bouw</span></div></div>
+<div class="stap" data-w="Agent"><div class="top"><span class="id">C08a, C12</span><span class="titel">Herstel controle, kaart en luchtfoto</span><span class="chip ok">klaar</span><span class="lam">bouw</span></div></div>
+
+<div class="stap nu" id="g023" data-w="Zaken">
+<div class="top"><span class="id">G023</span><span class="titel">Functioneel ontwerp v0 goedkeuren</span><span class="chip nu">nu</span><span class="chip">Zaken</span><span class="lam">ontwerp</span></div>
+<div class="sub">Wacht op: niemand · voor: C10</div>
+</div>
+
+<div class="stap nu" id="g021" data-w="Zaken">
+<div class="top"><span class="id">G021</span><span class="titel">12 tot 20 testwoningen aanleveren</span><span class="chip nu">nu</span><span class="chip">Zaken</span><span class="lam">mensen</span></div>
+<div class="sub">Wacht op: niemand · voor: C11</div>
+</div>
+
+<div class="stap" data-w="Techniek">
+<div class="top"><span class="id">G019</span><span class="titel">Architectuur bevestigen</span><span class="chip bezig">bezig</span><span class="chip">Techniek</span><span class="lam">mensen</span></div>
+<div class="sub">Voorlopig gekozen op advies R08 · voor: C10</div>
+</div>
+
+<div class="stap" data-w="Techniek">
+<div class="top"><span class="id">G020</span><span class="titel">EP-Online API-key aanvragen</span><span class="chip">open</span><span class="chip">Techniek</span><span class="lam">mensen</span></div>
+<div class="sub">Wacht op: niemand · niet blokkerend voor C10</div>
+</div>
+
+<div class="stap nu" id="g030" data-w="Techniek">
+<div class="top"><span class="id">G030</span><span class="titel">Cloudflare Access op /app/ zetten</span><span class="chip nu">nu</span><span class="chip">Techniek</span><span class="lam">mensen</span></div>
+<div class="sub">Wacht op: niemand · voor: C10</div>
+<div class="taak">
+<h4>Voorbeeld: uitgeklapte kaart na doorklikken</h4>
+<dl>
+<dt>Wat</dt><dd>Zet vóór het live zetten van de motor een Access-regel op <code>/app/</code>, zodat alleen genodigden erbij kunnen.</dd>
+<dt>Waarom</dt><dd>De motor mag niet openbaar zijn zolang Zaken de teksten niet heeft goedgekeurd.</dd>
+<dt>Wie</dt><dd>Techniek</dd>
+<dt>Opent</dt><dd><a href="#c10">C10 Motor live zetten</a></dd>
+</dl>
+</div>
+</div>
+
+<div class="stap" id="c10" data-w="Agent">
+<div class="top"><span class="id">C10</span><span class="titel">Motor live zetten achter Access</span><span class="chip wacht">wacht</span><span class="chip">Agent</span><span class="lam">bouw</span></div>
+<div class="sub">Wacht op: G030, G019, besluit Techniek</div>
+</div>
+
+<div class="stap" id="c11" data-w="Agent">
+<div class="top"><span class="id">C11</span><span class="titel">Testen met echte woningen</span><span class="chip wacht">wacht</span><span class="chip">Agent</span><span class="lam">bouw</span></div>
+<div class="sub">Wacht op: G021 (testwoningen) en C09 klaar</div>
+<div class="taak">
+<h4>C11 · Testen met echte woningen <span class="chip">Sonnet</span></h4>
+<dl>
+<dt>Uitleg</dt><dd>Draai de 12 tot 20 testwoningen. Vergelijk met de verkoopprijs. Acceptatie volgens R06 §3.</dd>
+<dt>Wie</dt><dd>Agent: bouwer</dd>
+<dt>Prompt</dt><dd><pre>Testwoningen staan niet in git. Meld alleen totalen: hoeveel binnen de band, grote missers, gemiddelde afwijking, mediaan bandbreedte. Niet gehaald: stel nieuwe constanten voor als v0.2.yaml.</pre></dd>
+<dt>Uitkomst</dt><dd><code>docs/rapport/C11-testresultaat.md</code></dd>
+</dl>
+<button class="knop" type="button" disabled style="opacity:.7">Kopieer prompt</button>
+<span class="meta"> (knop is in de echte site actief; hier alleen zichtbaar)</span>
+</div>
+</div>
+</details>
+
+<details class="fs">
+<summary>Live <span class="n">0 van 2 klaar (C10 staat onder Bouw)</span></summary>
+<div class="stap" data-w="Zaken"><div class="top"><span class="id">G027</span><span class="titel">Vaste teksten juridisch toetsen</span><span class="chip">open</span><span class="chip">Zaken</span></div><div class="sub">Wacht op: niemand · voor: eerste echte klant</div></div>
+<div class="stap" data-w="Zaken"><div class="top"><span class="id">G029</span><span class="titel">Bewaartermijnen toetsen</span><span class="chip">open</span><span class="chip">Zaken</span></div><div class="sub">Wacht op: niemand · voor: eerste echte klant</div></div>
+</details>
+
+<p class="pijl">Doorklikken: Start &rarr; kaart V1 &rarr; stap &rarr; taakkaart (uitleg, prompt, uitkomst) &rarr; Achtergrond voor de onderbouwing.</p>
+</section>
+
+</main>
+<script>
+document.querySelectorAll('.filter button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.filter button').forEach(function(x){x.classList.remove('act')});
+    b.classList.add('act');
+    var w=b.dataset.w;
+    document.querySelectorAll('.stap').forEach(function(s){
+      s.classList.toggle('hidden', w!=='alle' && s.dataset.w!==w);
+    });
+  });
+});
+</script>
+</body>
+</html>
