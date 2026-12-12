@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Groepswissel: uitgewerkte keuze</title>
+<style>
+:root{--achtergrond:#fff;--vlak:#fff;--vlak-zacht:#f9fafb;--vlak-grijs:#f3f4f6;--knop-grijs:#e5e7eb;--rand:#e5e7eb;--rand-sterk:#d1d5db;--tekst:#1f2937;--tekst-2:#374151;--tekst-zacht:#4b5563;--blauw-tekst:#1e40af;--groen-vlak:#ecfdf5;--groen-tekst:#065f46;--geel-vlak:#fef3c7;--geel-tekst:#92400e;--vlak-blauw:#eef2ff;--rand-blauw:#c7d2fe}
+:root[data-thema=donker]{--achtergrond:#0f172a;--vlak:#1e293b;--vlak-zacht:#172234;--vlak-grijs:#1e293b;--knop-grijs:#334155;--rand:#334155;--rand-sterk:#475569;--tekst:#f1f5f9;--tekst-2:#e2e8f0;--tekst-zacht:#a3b1c6;--blauw-tekst:#a5c8ff;--groen-vlak:#0f2e24;--groen-tekst:#86efac;--geel-vlak:#3a2d0c;--geel-tekst:#fcd34d;--vlak-blauw:#1e2b4d;--rand-blauw:#3b5190}
+@media(prefers-color-scheme:dark){:root:not([data-thema=licht]){--achtergrond:#0f172a;--vlak:#1e293b;--vlak-zacht:#172234;--vlak-grijs:#1e293b;--knop-grijs:#334155;--rand:#334155;--rand-sterk:#475569;--tekst:#f1f5f9;--tekst-2:#e2e8f0;--tekst-zacht:#a3b1c6;--blauw-tekst:#a5c8ff;--groen-vlak:#0f2e24;--groen-tekst:#86efac;--geel-vlak:#3a2d0c;--geel-tekst:#fcd34d;--vlak-blauw:#1e2b4d;--rand-blauw:#3b5190}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:430px;background:var(--achtergrond);color:var(--tekst);font:22px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit;font-weight:700;color:var(--tekst);cursor:pointer;touch-action:manipulation}
+.mock{padding:6px;display:grid;gap:6px;border-bottom:3px dashed var(--rand-sterk)}
+.mock .rij2{display:grid;grid-template-columns:1fr 1fr 60px;gap:6px}
+.mock button{min-height:60px;border-radius:10px;border:2px solid var(--rand-sterk);background:var(--vlak)}
+.mock button.on{border-color:#3b82f6;color:var(--blauw-tekst);background:var(--vlak-blauw)}
+.uitleg{margin:0;color:var(--tekst-zacht)}
+.dashboard{display:flex;flex-direction:column;gap:6px;padding:6px}
+.score-regel{display:flex;gap:6px}
+.score-min,.score-team{min-height:60px;border-radius:10px;border:0;font-weight:700}
+.score-min{flex:0 0 60px;border:1px solid var(--rand-sterk);background:var(--vlak-zacht);font-size:30px}
+.score-team{flex:1;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#fff}
+.score-team.wij{background:#1e40af}.score-team.zij{background:#b91c1c}
+.score-team b{font-size:36px;line-height:1}
+.klok-regel{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 4px 10px;border-radius:10px;background:var(--groen-vlak);color:var(--groen-tekst);min-height:68px;font-variant-numeric:tabular-nums}
+.klok-regel.pauze{background:var(--geel-vlak);color:var(--geel-tekst)}
+.klok-regel span{display:flex;flex-direction:column;gap:2px;font-size:22px}
+.klok-regel strong{font-size:26px}
+.klok-bediening{display:flex;gap:6px}
+.klok-bediening button{width:60px;min-height:60px;border:0;border-radius:10px;font-size:28px;padding:0;color:#fff}
+.klok-bediening .pp{background:#d97706}.klok-regel.pauze .pp{background:#047857}
+.klok-bediening .undo{background:transparent;border:1px solid var(--rand-sterk);color:var(--tekst-2)}
+.klok-bediening button:disabled{opacity:.35;cursor:default}
+.field-container{position:relative;height:380px;padding:8px;border-radius:18px;border:1px solid #38644b;background:repeating-linear-gradient(0deg,#1d4935 0,#1d4935 12.5%,#204e39 12.5%,#204e39 25%);box-shadow:inset 0 0 35px #0d2e2388}
+.field-lines{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);fill:none;stroke:#ffffff55;stroke-width:2}
+.field{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center}
+.field-row{display:flex;justify-content:space-evenly;align-items:center;width:100%}
+.player-slot{position:relative;min-width:64px;min-height:64px;padding:2px 8px;border:3px solid #72aa89;border-radius:50%;background:#2b6046;color:#f3fbf5;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-shadow:0 4px 10px #0a211e66;font-weight:700}
+.player-slot small{font-size:22px;font-weight:500;color:#d2e4d5;line-height:1}
+.player-slot.oranje{background:#69533c;border-color:#d4b575}
+.player-slot.rood{background:#633f43;border-color:#d79396}
+.player-slot.keeper{background:#4c5136;border-color:#b5bd83;color:#f6f8e6}
+.player-slot.keeper small{color:#e3e8c8}
+/* paarring: ring + nummer, geen opvulkleur */
+.gekozen{--pc:var(--c);box-shadow:0 0 0 5px var(--pc),0 0 0 8px #0b1f17aa}
+.gekozen.dash{box-shadow:none;outline:5px dashed var(--pc);outline-offset:2px}
+.nr{position:absolute;top:-14px;right:-10px;min-width:30px;height:30px;border-radius:50%;background:var(--pc);color:var(--ct);border:2px solid #fff;display:grid;place-items:center;font-size:22px;font-weight:800;line-height:1;z-index:2}
+.wissel-label{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);overflow:hidden;white-space:nowrap;padding:2px 10px 5px;border-radius:12px;background:#1e3a8a;color:#fff;font-size:22px;line-height:1.2;font-weight:700;z-index:3;pointer-events:none}
+.wissel-label i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#93c5fd;animation:slink 60s linear forwards}
+@keyframes slink{to{width:0}}
+.substitutes-section{background:var(--vlak-zacht);border:1px solid var(--rand);border-radius:14px;padding:6px}
+.substitutes-list{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:8px;align-items:start}.bank-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 10px}
+.substitute-item{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:60px;padding:4px 10px;border-radius:12px;border:2px solid var(--rand);background:var(--vlak);text-align:left;gap:4px;min-width:0}
+.substitute-item small{font-size:22px;font-weight:400;color:var(--tekst-zacht)}
+.substitute-item.gekozen{--pc:var(--cb);box-shadow:0 0 0 4px var(--pc)}
+.substitute-item.gekozen.dash{box-shadow:none;outline:4px dashed var(--pc);outline-offset:0}
+.substitute-item.nr-ok .nr{top:-12px}
+.substitute-item.kies{outline:4px dotted var(--pc);outline-offset:3px;animation:puls 1s infinite alternate}
+@keyframes puls{to{outline-offset:6px}}
+.substitute-item:disabled{opacity:.5}
+.modus{width:60px;min-height:60px;border-radius:10px;border:1px solid #3b82f6;background:#bed6ff;color:#0c355f;display:grid;place-items:center;padding:0;}
+.balk{display:grid;grid-template-columns:60px 1fr 60px 60px;gap:6px;margin-top:8px}
+.balk button{min-height:60px;border-radius:10px;border:2px solid var(--rand-sterk);background:var(--vlak);padding:0 4px}
+.balk .groot{grid-column:1/5;background:#1e40af;border-color:#1e40af;color:#fff}
+.balk .groot:disabled{opacity:.45}
+.balk .vul{background:var(--vlak-blauw);border-color:var(--rand-blauw);color:var(--blauw-tekst)}
+.balk button:disabled{opacity:.4}
+.lijst{display:grid;gap:6px;margin-top:2px}
+.lijst h2{margin:2px 0 0;font-size:22px;color:var(--tekst-2)}
+.rij{display:grid;grid-template-columns:1fr 60px 60px;gap:6px}
+.rij.zonder{grid-template-columns:1fr 60px}
+.par{display:flex;align-items:center;gap:6px;min-height:60px;padding:0 6px;border-radius:12px;background:var(--vlak);border:4px solid var(--pb);font-weight:700;text-align:left;min-width:0}
+.par.dash{border-style:dashed}
+.par .nrb{flex:none;width:32px;height:32px;border-radius:50%;background:var(--pb);color:var(--ctb);display:grid;place-items:center;font-size:22px;font-weight:800}
+.par .t{overflow-wrap:anywhere}
+.par .pijl{color:var(--tekst-zacht)}
+.par.leeg .t{color:var(--tekst-zacht);font-weight:600}
+.par.aan{background:var(--vlak-blauw)}
+button.par{color:var(--tekst)}
+.lijst .k{min-height:60px;border-radius:12px;border:2px solid var(--rand-sterk);background:var(--vlak);padding:0;font-size:26px}
+.lijst .k:disabled{opacity:.3}
+.msg{min-height:30px;color:var(--tekst-zacht);padding:0 4px}
+.msg:empty{display:none}
+</style></head><body>
+<div class="mock">
+<div class="rij2"><button data-v="a" class="on">A Lijst</button><button data-v="b">B Rij-kiezer</button><button id="thema" aria-label="Licht of donker">🌓</button></div>
+<p class="uitleg" id="uitleg"></p>
+</div>
+<div class="dashboard" id="dash"></div>
+<script>
+const KL=[{c:'#3b82f6',t:'#fff'},{c:'#a855f7',t:'#fff'},{c:'#ec4899',t:'#fff'},{c:'#22d3ee',t:'#083344'},{c:'#ffffff',cb:'var(--tekst)',t:'#111',tb:'var(--vlak)'}];
+const kl=i=>KL[i%5],dash=i=>i>=5;
+const UIT={a:'A: tik veldspelers (Uit) en bankspelers (In). Kies met − en + hoeveel paren "Volgende n" invult; ⇅ ruilt invallers, ✕ haalt een paar weg.',
+b:'B: tik alleen veldspelers: de invaller komt automatisch. Tik een rij en dan een banktegel om een andere invaller te kiezen.'};
+const RIJEN=[['Roos','Nina','Tess'],['Emma','Lotte','Yara','Maud'],['Iris','Fien','Kato']];
+const BANK0=['Sophie','Anna','Mila','Fleur','Julia','Eva'];
+const start=()=>({v:S?S.v:'a',veld:RIJEN.map(r=>r.slice()),bank:BANK0.slice(),keeper:'Lena',
+ tel:{Sophie:0,Anna:0,Mila:1,Fleur:0,Julia:1,Eva:0,Roos:1,Nina:1,Tess:2,Emma:0,Lotte:1,Yara:2,Maud:0,Iris:1,Fien:0,Kato:1,Lena:0},
+ kl:{Roos:'oranje',Nina:'groen',Tess:'rood',Emma:'groen',Lotte:'oranje',Yara:'rood',Maud:'groen',Iris:'oranje',Fien:'groen',Kato:'rood',Lena:'keeper'},
+ tijd:{Roos:14,Nina:22,Tess:9,Emma:25,Lotte:12,Yara:8,Maud:25,Iris:16,Fien:25,Kato:7},
+ uit:[],erin:[],n:4,rij:-1,label:{},score:[1,0],sec:372,loopt:true,hist:[],msg:''});
+let S=null;S=start();
+const snap=()=>JSON.stringify({...S,hist:[]});
+const vl=()=>S.veld.flat();
+function auto(k){ // vrije invaller met de minste wissels
+ const vrij=S.bank.filter(b=>!S.erin.includes(b)).sort((a,b)=>S.tel[a]-S.tel[b]);return vrij[0]}
+function tikVeld(n){S.msg='';S.rij=-1;const i=S.uit.indexOf(n);
+ if(i>=0){S.uit.splice(i,1);if(S.v==='b')S.erin.splice(i,1)}
+ else{S.uit.push(n);if(S.v==='b'){const e=auto();if(e)S.erin.push(e);else{S.uit.pop();S.msg='Bank is leeg.'}}}
+ teken()}
+function tikBank(n){S.msg='';
+ if(S.v==='b'){
+  if(S.rij<0){S.msg='Tik eerst een rij in de lijst.';return teken()}
+  const j=S.erin.indexOf(n);if(j===S.rij){S.rij=-1;return teken()}
+  if(j>=0)[S.erin[j],S.erin[S.rij]]=[S.erin[S.rij],S.erin[j]];else S.erin[S.rij]=n;
+  S.msg=`② Invaller gekozen: ${n}.`.replace('②',['①','②','③','④','⑤','⑥'][S.rij]);S.rij=-1;return teken()}
+ const i=S.erin.indexOf(n);if(i>=0)S.erin.splice(i,1);else S.erin.push(n);teken()}
+function voorstel(){const n=Math.min(S.n,10,S.bank.length);
+ S.uit=vl().slice().sort((a,b)=>S.tijd[b]-S.tijd[a]).slice(0,n);
+ S.erin=S.bank.slice().sort((a,b)=>S.tel[a]-S.tel[b]).slice(0,n);S.rij=-1;S.msg=`Voorstel van ${n} paren. Pas aan als je wilt.`;teken()}
+function wissel(){const n=S.uit.length;if(!n||n!==S.erin.length)return;
+ S.hist.push(snap());
+ const oud={...S.kl};
+ S.uit.forEach((u,k)=>{const e=S.erin[k];
+  S.veld=S.veld.map(r=>r.map(x=>x===u?e:x));S.bank=S.bank.map(x=>x===e?u:x);S.tel[u]++;S.label[e]=u;});
+ Object.keys(S.kl).forEach(p=>{if(S.kl[p]==='rood')S.kl[p]='oranje';else if(S.kl[p]==='oranje')S.kl[p]='groen'});
+ S.erin.forEach(e=>{S.kl[e]='rood';S.tijd[e]=0;});S.uit.forEach(u=>S.tijd[u]=S.tijd[u]||0);
+ S.msg=`Gewisseld: ${n} paren. Met ↶ maak je de hele groep ongedaan.`;S.uit=[];S.erin=[];S.rij=-1;teken()}
+function undo(){const h=S.hist.pop();if(!h)return;const hist=S.hist,v=S.v,sec=S.sec,loopt=S.loopt;S={...JSON.parse(h),hist,v,sec,loopt};S.msg='Wissel ongedaan gemaakt.';teken()}
+const NR=['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
+function badge(i){return `<span class="nr" style="--c:${kl(i).c};--pc:${kl(i).c};--ct:${kl(i).t}">${i+1}</span>`}
+function slot(n,keeper){const i=S.uit.indexOf(n),g=i>=0;const c=kl(g?i:0);
+ const lab=S.label[n]?`<span class="wissel-label">↔ ${S.label[n]}<i></i></span>`:'';
+ return `<button class="player-slot ${keeper?'keeper':S.kl[n]} ${g?'gekozen':''} ${g&&dash(i)?'dash':''}" ${keeper?'disabled':''} data-n="${n}" data-t="v" style="--c:${c.c};--ct:${c.t}">${n}<small>${S.tel[n]}×</small>${g?badge(i):''}${lab}</button>`}
+function bankTegel(n){const i=S.erin.indexOf(n),g=i>=0,c=kl(g?i:0);
+ const kies=S.v==='b'&&S.rij>=0&&S.erin[S.rij]!==n;const rc=kl(S.rij>=0?S.rij:0);
+ return `<button class="substitute-item ${g?'gekozen':''} ${g&&dash(i)?'dash':''} ${kies?'kies':''}" data-n="${n}" data-t="b" style="--cb:${c.cb||c.c};--c:${c.c};--ct:${c.tb||c.t};--pc:${kies?(rc.cb||rc.c):(c.cb||c.c)}">${n}<small>${S.tel[n]}×</small>${g?`<span class="nr" style="--pc:${c.cb||c.c};--ct:${c.tb||c.t}">${i+1}</span>`:''}</button>`}
+function rijen(){const n=Math.max(S.uit.length,S.erin.length);if(!n)return '';let h='<div class="lijst"><h2>Uit → In</h2>';
+ for(let k=0;k<n;k++){const c=kl(k),u=S.uit[k],e=S.erin[k];
+  const st=`--pb:${c.cb||c.c};--ctb:${c.tb||c.t}`;
+  const tekst=`<span class="nrb">${k+1}</span><span class="t">${u||'…'}<span class="pijl"> → </span>${e||'…'}</span>`;
+  const rijCls=`par ${dash(k)?'dash':''} ${(!u||!e)?'leeg':''} ${S.rij===k?'aan':''}`;
+  const kopb=S.v==='b'?`<button class="${rijCls}" style="${st}" data-rij="${k}" aria-label="Kies invaller voor paar ${k+1}">${tekst}</button>`:`<div class="${rijCls}" style="${st}">${tekst}</div>`;
+  const ruil=S.v==='a'?(k<n-1&&S.erin[k]&&S.erin[k+1]?`<button class="k" data-ruil="${k}" aria-label="Ruil invallers van paar ${k+1} en ${k+2}">⇅</button>`:'<button class="k" disabled aria-label="Geen volgend paar">⇅</button>'):'';
+  h+=`<div class="rij ${S.v==='b'?'zonder':''}">${kopb}${ruil}<button class="k" data-weg="${k}" aria-label="Paar ${k+1} weghalen">✕</button></div>`}
+ return h+'</div>'}
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function teken(){
+ document.querySelectorAll('.mock [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===S.v));
+ document.getElementById('uitleg').textContent=UIT[S.v];
+ const n=Math.min(S.uit.length,S.erin.length),gelijk=S.uit.length===S.erin.length&&n>0;
+ const verschil=S.uit.length-S.erin.length;
+ const goTxt=gelijk?`Wissel ${n} ↔ ${n}`:(!S.uit.length&&!S.erin.length?'Kies spelers':verschil>0?`Kies nog ${verschil} bank`:`Kies nog ${-verschil} veld`);
+ const rij=r=>`<div class="field-row">${r.map(x=>slot(x)).join('')}</div>`;
+ document.getElementById('dash').innerHTML=`
+ <div class="score-regel"><button class="score-min" data-sc="0-1" aria-label="Doelpunt wij eraf">−</button>
+ <button class="score-team wij" data-sc="0+1" aria-label="Doelpunt wij erbij">Wij <b>${S.score[0]}</b></button>
+ <button class="score-team zij" data-sc="1+1" aria-label="Doelpunt zij erbij"><b>${S.score[1]}</b> Zij</button>
+ <button class="score-min" data-sc="1-1" aria-label="Doelpunt zij eraf">−</button></div>
+ <div class="klok-regel ${S.loopt?'':'pauze'}"><span>Kwart 2 van 4<strong>nog ${fmt(S.sec)}</strong></span>
+ <div class="klok-bediening"><button class="pp" id="pp" aria-label="${S.loopt?'Pauzeren':'Verdergaan'}">${S.loopt?'Ⅱ':'▶'}</button>
+ <button class="undo" id="undo" aria-label="Undo" ${S.hist.length?'':'disabled'}>↶</button></div></div>
+ <div class="field-container"><svg class="field-lines" viewBox="0 0 320 400" preserveAspectRatio="none" aria-hidden="true"><rect x="8" y="8" width="304" height="384" rx="2"/><path d="M8 200h304M8 106h304M8 294h304M70 8a90 86 0 0 0 180 0M70 392a90 86 0 0 1 180 0"/></svg>
+ <div class="field">${S.veld.map(rij).join('')}<div class="field-row">${slot(S.keeper,true)}</div></div></div>
+ <div class="substitutes-section"><div class="substitutes-list"><div class="bank-grid">${S.bank.map(bankTegel).join('')}</div>
+ <button class="modus" id="modus" aria-label="Groep wisselen actief" title="Groep wisselen"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h8M3 12h8M3 18h8M14 8l3-3 3 3M17 5v7M14 16l3 3 3-3M17 19v-7"/></svg></button></div>
+ <div class="balk"><button id="min" aria-label="Eén paar minder" ${S.n<=1?'disabled':''}>−</button><button class="vul" id="vul">Volgende ${S.n}</button><button id="plus" aria-label="Eén paar meer" ${S.n>=Math.min(6,S.bank.length)?'disabled':''}>+</button><button id="wis" aria-label="Keuze wissen">✕</button>
+ <button class="groot" id="go" ${gelijk?'':'disabled'}>${goTxt}</button></div>
+ ${rijen()}<div class="msg" id="msg">${S.msg||''}</div></div>`;
+ const d=document.getElementById('dash');
+ d.querySelectorAll('[data-t="v"]').forEach(b=>b.onclick=()=>tikVeld(b.dataset.n));
+ d.querySelectorAll('[data-t="b"]').forEach(b=>b.onclick=()=>tikBank(b.dataset.n));
+ d.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const [t,o]=[+b.dataset.sc[0],b.dataset.sc.slice(1)];S.score[t]=Math.max(0,S.score[t]+(o==='+1'?1:-1));teken()});
+ d.querySelectorAll('[data-ruil]').forEach(b=>b.onclick=()=>{const k=+b.dataset.ruil;[S.erin[k],S.erin[k+1]]=[S.erin[k+1],S.erin[k]];S.msg=`Invallers van ${k+1} en ${k+2} geruild.`;teken()});
+ d.querySelectorAll('[data-weg]').forEach(b=>b.onclick=()=>{const k=+b.dataset.weg;S.uit.splice(k,1);S.erin.splice(k,1);S.rij=-1;S.msg=`Paar ${k+1} weggehaald.`;teken()});
+ d.querySelectorAll('[data-rij]').forEach(b=>b.onclick=()=>{const k=+b.dataset.rij;S.rij=S.rij===k?-1:k;S.msg=S.rij>=0?`Kies een invaller voor paar ${k+1} in de bank.`:'';teken()});
+ document.getElementById('go').onclick=wissel;document.getElementById('undo').onclick=undo;
+ document.getElementById('vul').onclick=voorstel;
+ document.getElementById('min').onclick=()=>{S.n=Math.max(1,S.n-1);teken()};
+ document.getElementById('plus').onclick=()=>{S.n=Math.min(6,S.n+1);teken()};
+ document.getElementById('wis').onclick=()=>{S.uit=[];S.erin=[];S.rij=-1;S.msg='';teken()};
+ document.getElementById('pp').onclick=()=>{S.loopt=!S.loopt;teken()};
+ document.getElementById('modus').onclick=()=>{S.msg='In de app wisselt dit icoon tussen Wisselen, Groep en Verplaatsen.';teken()}}
+document.querySelectorAll('.mock [data-v]').forEach(b=>b.onclick=()=>{S.v=b.dataset.v;S.uit=[];S.erin=[];S.rij=-1;S.msg='';teken()});
+document.getElementById('thema').onclick=()=>{const r=document.documentElement,d=r.dataset.thema||(matchMedia('(prefers-color-scheme:dark)').matches?'donker':'licht');r.dataset.thema=d==='donker'?'licht':'donker'};
+setInterval(()=>{if(S.loopt&&S.sec>0){S.sec--;const s=document.querySelector('.klok-regel strong');if(s)s.textContent='nog '+fmt(S.sec)}},1000);
+teken();
+</script></body></html>
