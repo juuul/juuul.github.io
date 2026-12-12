@@ -88,7 +88,7 @@ button.par{color:var(--tekst)}
 <script>
 const KL=[{c:'#3b82f6',t:'#fff'},{c:'#a855f7',t:'#fff'},{c:'#ec4899',t:'#fff'},{c:'#22d3ee',t:'#083344'},{c:'#ffffff',cb:'var(--tekst)',t:'#111',tb:'var(--vlak)'}];
 const kl=i=>KL[i%5],dash=i=>i>=5;
-const UIT={a:'A: tik veldspelers (Uit) en bankspelers (In). Kies met − en + hoeveel paren "Volgende n" invult; ⇅ ruilt invallers, ✕ haalt een paar weg.',
+const UIT={a:'A: tik veldspelers (Uit) en bankspelers (In); paren blijven vast en een nieuwe keuze krijgt het laagste vrije nummer. Kies met − en + hoeveel paren "Volgende n" invult; ⇅ ruilt invallers, ✕ haalt een paar weg.',
 b:'B: tik alleen veldspelers: de invaller komt automatisch. Tik een rij en dan een banktegel om een andere invaller te kiezen.'};
 const RIJEN=[['Roos','Nina','Tess'],['Emma','Lotte','Yara','Maud'],['Iris','Fien','Kato']];
 const BANK0=['Sophie','Anna','Mila','Fleur','Julia','Eva'];
@@ -102,9 +102,19 @@ const snap=()=>JSON.stringify({...S,hist:[]});
 const vl=()=>S.veld.flat();
 function auto(k){ // vrije invaller met de minste wissels
  const vrij=S.bank.filter(b=>!S.erin.includes(b)).sort((a,b)=>S.tel[a]-S.tel[b]);return vrij[0]}
+const zet=(a,k,v)=>{while(a.length<k)a.push(null);a[k]=v};
+const trim=()=>{while(S.uit.length&&!S.uit[S.uit.length-1])S.uit.pop();while(S.erin.length&&!S.erin[S.erin.length-1])S.erin.pop()};
+function plek(zijde){const a=zijde==='u'?S.uit:S.erin,o=zijde==='u'?S.erin:S.uit;
+ for(let k=0;k<10;k++)if(!a[k]&&o[k])return k;
+ for(let k=0;k<10;k++)if(!a[k]&&!o[k])return k;return -1}
+const aantal=()=>Math.max(S.uit.length,S.erin.length);
+const paren=()=>{const r=[];for(let k=0;k<aantal();k++)if(S.uit[k]||S.erin[k])r.push(k);return r};
 function tikVeld(n){S.msg='';S.rij=-1;const i=S.uit.indexOf(n);
- if(i>=0){S.uit.splice(i,1);if(S.v==='b')S.erin.splice(i,1)}
- else{S.uit.push(n);if(S.v==='b'){const e=auto();if(e)S.erin.push(e);else{S.uit.pop();S.msg='Bank is leeg.'}}}
+ if(i>=0){S.uit[i]=null;trim()}
+ else{const k=plek('u');if(k<0){S.msg='Maximaal 10 paren.';return teken()}
+  const nieuw=!S.erin[k];
+  if(S.v==='b'&&nieuw){const e=auto();if(!e){S.msg='Bank is leeg.';return teken()}zet(S.erin,k,e)}
+  zet(S.uit,k,n)}
  teken()}
 function tikBank(n){S.msg='';
  if(S.v==='b'){
@@ -112,17 +122,22 @@ function tikBank(n){S.msg='';
   const j=S.erin.indexOf(n);if(j===S.rij){S.rij=-1;return teken()}
   if(j>=0)[S.erin[j],S.erin[S.rij]]=[S.erin[S.rij],S.erin[j]];else S.erin[S.rij]=n;
   S.msg=`② Invaller gekozen: ${n}.`.replace('②',['①','②','③','④','⑤','⑥'][S.rij]);S.rij=-1;return teken()}
- const i=S.erin.indexOf(n);if(i>=0)S.erin.splice(i,1);else S.erin.push(n);teken()}
+ const i=S.erin.indexOf(n);if(i>=0){S.erin[i]=null;trim()}else{const k=plek('e');if(k<0){S.msg='Maximaal 10 paren.';return teken()}zet(S.erin,k,n)}teken()}
 function voorstel(){const n=Math.min(S.n,10,S.bank.length);
- S.uit=vl().slice().sort((a,b)=>S.tijd[b]-S.tijd[a]).slice(0,n);
- S.erin=S.bank.slice().sort((a,b)=>S.tel[a]-S.tel[b]).slice(0,n);S.rij=-1;S.msg=`Voorstel van ${n} paren. Pas aan als je wilt.`;teken()}
-function wissel(){const n=S.uit.length;if(!n||n!==S.erin.length)return;
+ const ups=vl().filter(x=>!S.uit.includes(x)).sort((a,b)=>S.tijd[b]-S.tijd[a]);
+ const ens=S.bank.filter(x=>!S.erin.includes(x)).sort((a,b)=>S.tel[a]-S.tel[b]);
+ let k;
+ while((k=plek('u'))>=0&&S.erin[k]&&!S.uit[k]&&ups.length)zet(S.uit,k,ups.shift());
+ while((k=plek('e'))>=0&&S.uit[k]&&!S.erin[k]&&ens.length)zet(S.erin,k,ens.shift());
+ while(paren().length<n&&ups.length&&ens.length){k=plek('u');if(k<0)break;zet(S.uit,k,ups.shift());zet(S.erin,k,ens.shift())}
+ S.rij=-1;S.msg=`Voorstel: ${paren().length} paren. Pas aan als je wilt.`;teken()}
+function wissel(){const pk=paren(),n=pk.length;if(!n||pk.some(k=>!S.uit[k]||!S.erin[k]))return;const U=pk.map(k=>S.uit[k]),E=pk.map(k=>S.erin[k]);
  S.hist.push(snap());
  const oud={...S.kl};
- S.uit.forEach((u,k)=>{const e=S.erin[k];
+ U.forEach((u,k)=>{const e=E[k];
   S.veld=S.veld.map(r=>r.map(x=>x===u?e:x));S.bank=S.bank.map(x=>x===e?u:x);S.tel[u]++;S.label[e]=u;});
  Object.keys(S.kl).forEach(p=>{if(S.kl[p]==='rood')S.kl[p]='oranje';else if(S.kl[p]==='oranje')S.kl[p]='groen'});
- S.erin.forEach(e=>{S.kl[e]='rood';S.tijd[e]=0;});S.uit.forEach(u=>S.tijd[u]=S.tijd[u]||0);
+ E.forEach(e=>{S.kl[e]='rood';S.tijd[e]=0;});U.forEach(u=>S.tijd[u]=S.tijd[u]||0);
  S.msg=`Gewisseld: ${n} paren. Met ↶ maak je de hele groep ongedaan.`;S.uit=[];S.erin=[];S.rij=-1;teken()}
 function undo(){const h=S.hist.pop();if(!h)return;const hist=S.hist,v=S.v,sec=S.sec,loopt=S.loopt;S={...JSON.parse(h),hist,v,sec,loopt};S.msg='Wissel ongedaan gemaakt.';teken()}
 const NR=['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
@@ -133,22 +148,22 @@ function slot(n,keeper){const i=S.uit.indexOf(n),g=i>=0;const c=kl(g?i:0);
 function bankTegel(n){const i=S.erin.indexOf(n),g=i>=0,c=kl(g?i:0);
  const kies=S.v==='b'&&S.rij>=0&&S.erin[S.rij]!==n;const rc=kl(S.rij>=0?S.rij:0);
  return `<button class="substitute-item ${g?'gekozen':''} ${g&&dash(i)?'dash':''} ${kies?'kies':''}" data-n="${n}" data-t="b" style="--cb:${c.cb||c.c};--c:${c.c};--ct:${c.tb||c.t};--pc:${kies?(rc.cb||rc.c):(c.cb||c.c)}">${n}<small>${S.tel[n]}×</small>${g?`<span class="nr" style="--pc:${c.cb||c.c};--ct:${c.tb||c.t}">${i+1}</span>`:''}</button>`}
-function rijen(){const n=Math.max(S.uit.length,S.erin.length);if(!n)return '';let h='<div class="lijst"><h2>Uit → In</h2>';
- for(let k=0;k<n;k++){const c=kl(k),u=S.uit[k],e=S.erin[k];
+function rijen(){const pk=paren();if(!pk.length)return '';let h='<div class="lijst"><h2>Uit → In</h2>';
+ pk.forEach((k,x)=>{const c=kl(k),u=S.uit[k],e=S.erin[k];
   const st=`--pb:${c.cb||c.c};--ctb:${c.tb||c.t}`;
-  const tekst=`<span class="nrb">${k+1}</span><span class="t">${u||'…'}<span class="pijl"> → </span>${e||'…'}</span>`;
+  const tekst=`<span class="nrb">${k+1}</span><span class="t">${u||'— kies'}<span class="pijl"> → </span>${e||'— kies'}</span>`;
   const rijCls=`par ${dash(k)?'dash':''} ${(!u||!e)?'leeg':''} ${S.rij===k?'aan':''}`;
   const kopb=S.v==='b'?`<button class="${rijCls}" style="${st}" data-rij="${k}" aria-label="Kies invaller voor paar ${k+1}">${tekst}</button>`:`<div class="${rijCls}" style="${st}">${tekst}</div>`;
-  const ruil=S.v==='a'?(k<n-1&&S.erin[k]&&S.erin[k+1]?`<button class="k" data-ruil="${k}" aria-label="Ruil invallers van paar ${k+1} en ${k+2}">⇅</button>`:'<button class="k" disabled aria-label="Geen volgend paar">⇅</button>'):'';
-  h+=`<div class="rij ${S.v==='b'?'zonder':''}">${kopb}${ruil}<button class="k" data-weg="${k}" aria-label="Paar ${k+1} weghalen">✕</button></div>`}
+  const nx=pk.slice(x+1).find(q=>S.erin[q]);
+  const ruil=S.v==='a'?(e&&nx!==undefined?`<button class="k" data-ruil="${k}" data-ruil2="${nx}" aria-label="Ruil invallers van paar ${k+1} en ${nx+1}">⇅</button>`:'<button class="k" disabled aria-label="Geen volgend paar">⇅</button>'):'';
+  h+=`<div class="rij ${S.v==='b'?'zonder':''}">${kopb}${ruil}<button class="k" data-weg="${k}" aria-label="Paar ${k+1} weghalen">✕</button></div>`});
  return h+'</div>'}
 function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function teken(){
  document.querySelectorAll('.mock [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===S.v));
  document.getElementById('uitleg').textContent=UIT[S.v];
- const n=Math.min(S.uit.length,S.erin.length),gelijk=S.uit.length===S.erin.length&&n>0;
- const verschil=S.uit.length-S.erin.length;
- const goTxt=gelijk?`Wissel ${n} ↔ ${n}`:(!S.uit.length&&!S.erin.length?'Kies spelers':verschil>0?`Kies nog ${verschil} bank`:`Kies nog ${-verschil} veld`);
+ const pk=paren(),n=pk.length,ov=pk.filter(k=>!S.uit[k]).length,ob=pk.filter(k=>!S.erin[k]).length,gelijk=n>0&&!ov&&!ob;
+ const goTxt=gelijk?`Wissel ${n} ↔ ${n}`:(!n?'Kies spelers':[ov?`${ov} veld`:'',ob?`${ob} bank`:''].filter(Boolean).join(' + ').replace(/^/,'Kies nog '));
  const rij=r=>`<div class="field-row">${r.map(x=>slot(x)).join('')}</div>`;
  document.getElementById('dash').innerHTML=`
  <div class="score-regel"><button class="score-min" data-sc="0-1" aria-label="Doelpunt wij eraf">−</button>
@@ -169,8 +184,8 @@ function teken(){
  d.querySelectorAll('[data-t="v"]').forEach(b=>b.onclick=()=>tikVeld(b.dataset.n));
  d.querySelectorAll('[data-t="b"]').forEach(b=>b.onclick=()=>tikBank(b.dataset.n));
  d.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const [t,o]=[+b.dataset.sc[0],b.dataset.sc.slice(1)];S.score[t]=Math.max(0,S.score[t]+(o==='+1'?1:-1));teken()});
- d.querySelectorAll('[data-ruil]').forEach(b=>b.onclick=()=>{const k=+b.dataset.ruil;[S.erin[k],S.erin[k+1]]=[S.erin[k+1],S.erin[k]];S.msg=`Invallers van ${k+1} en ${k+2} geruild.`;teken()});
- d.querySelectorAll('[data-weg]').forEach(b=>b.onclick=()=>{const k=+b.dataset.weg;S.uit.splice(k,1);S.erin.splice(k,1);S.rij=-1;S.msg=`Paar ${k+1} weggehaald.`;teken()});
+ d.querySelectorAll('[data-ruil]').forEach(b=>b.onclick=()=>{const k=+b.dataset.ruil,k2=+b.dataset.ruil2;[S.erin[k],S.erin[k2]]=[S.erin[k2],S.erin[k]];S.msg=`Invallers van ${k+1} en ${k2+1} geruild.`;teken()});
+ d.querySelectorAll('[data-weg]').forEach(b=>b.onclick=()=>{const k=+b.dataset.weg;S.uit[k]=null;S.erin[k]=null;trim();S.rij=-1;S.msg=`Paar ${k+1} weggehaald; nummer ${k+1} is vrij.`;teken()});
  d.querySelectorAll('[data-rij]').forEach(b=>b.onclick=()=>{const k=+b.dataset.rij;S.rij=S.rij===k?-1:k;S.msg=S.rij>=0?`Kies een invaller voor paar ${k+1} in de bank.`:'';teken()});
  document.getElementById('go').onclick=wissel;document.getElementById('undo').onclick=undo;
  document.getElementById('vul').onclick=voorstel;
